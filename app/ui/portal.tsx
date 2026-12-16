@@ -1,20 +1,22 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/auth-actions";
-import { formatDate, fullName, roleLabels, type Profile, type Submission } from "@/lib/portal";
+import { formatDate, fullName, roleLabels, rolePanels, type Profile, type Submission } from "@/lib/portal";
 
 export type PageQuery = Promise<{ mesaj?: string; hata?: string }>;
 
 export function Portal({ profile, title, intro, children }: {
   profile: Profile; title: string; intro?: string; children: ReactNode;
 }) {
+  const panel = rolePanels[profile.rol];
+
   return (
     <div className="portal">
       <header className="portal-header">
         <div className="portal-wrap portal-bar">
           <Link className="portal-brand" href="/">Kampüs Portalı</Link>
           <nav aria-label="Portal menüsü">
-            <Link href="/panel">Panel</Link>
+            <Link href={panel.href}>{panel.label}</Link>
             <Link href="/dersler">Dersler</Link>
             <Link href="/profil">Profilim</Link>
             <form action={signOut}><button className="portal-text-button">Çıkış yap</button></form>

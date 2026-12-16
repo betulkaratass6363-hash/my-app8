@@ -30,7 +30,7 @@ WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js, Supabase Auth, P
    returning k.id, k.ad, k.soyad, k.rol;
    ```
 
-   Sorgu satır döndürüyorsa yönetici hesabı hazırdır. Yönetici olarak giriş yaptıktan sonra **Panel → Kullanıcılar ve roller** bölümünden başka bir hesabı öğretmen yapabilirsin.
+   Sorgu satır döndürüyorsa yönetici hesabı hazırdır. Yönetici olarak giriş yaptıktan sonra **Yönetim paneli → Kullanıcılar ve roller** bölümünden başka bir hesabı öğretmen yapabilirsin.
 
 ## Uygulamayı çalıştırma
 
@@ -46,7 +46,7 @@ Vercel'de `my-app8` projesinin **Settings → Environment Variables** bölümün
 ## Kullanım
 
 - **Öğrenci** hesabıyla ders kataloğundan derse kaydol, ödevi metin veya bağlantı olarak gönder ve gerekiyorsa 4 MB'a kadar bir dosya ekle. Teslim geçmişi ve puanlar **Panel** ekranında görünür.
-- **Öğretmen** hesabıyla **Dersler** bölümünden kendi dersini aç. Ders sayfasında öğrenci kayıtlarını incele, ödev oluştur ve teslimlere 0–100 arasında tam sayı puan ver.
-- **Yönetici** hesabıyla kullanıcı rollerini panelden değiştir. Ders kataloğundan ders aç ve öğretmen ata. Ders sayfasından öğrenci kayıtları ekleyip kaldırabilir, ödevleri ve teslimleri inceleyebilirsin. Bir öğretmenin rolünü değiştirmeden önce derslerini başka bir öğretmene ata.
+- **Öğretmen** hesabıyla **Öğretmen paneli** bölümünde kendi derslerini gör veya yeni ders aç. Ders sayfasında öğrenci kayıtlarını incele, ödev oluştur ve teslimlere 0–100 arasında tam sayı puan ver.
+- **Yönetici** hesabıyla **Yönetim paneli** bölümünden kullanıcı rollerini değiştir, ders aç ve öğretmen ata. Ders sayfasından öğrenci kayıtları ekleyip kaldırabilir, ödevleri ve teslimleri inceleyebilirsin. Bir öğretmenin rolünü değiştirmeden önce derslerini başka bir öğretmene ata.
 
 Teslim dosyaları özel `ders-teslimleri` alanında tutulur. Veritabanında dosyanın yolu saklanır. Bir ders kaydı kaldırıldığında öğrencinin önceki teslimleri ve puanları korunur.

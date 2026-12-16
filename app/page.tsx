@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ProfileAvatar } from "@/app/ui/profile-avatar";
-import { fullName, getPortalSession, roleLabels } from "@/lib/portal";
+import { fullName, getPortalSession, roleLabels, rolePanels } from "@/lib/portal";
 import styles from "./page.module.css";
 
 const roles = [
@@ -53,11 +53,12 @@ async function HomeActions() {
   const session = await getPortalSession();
 
   if (session.status === "ready") {
+    const panel = rolePanels[session.profile.rol];
     return (
       <div className={styles.actions}>
         <p className={styles.greeting}>Hoş geldin, {session.profile.ad}.</p>
-        <Link href="/panel" className={styles.primaryAction}>
-          Panelime git <span aria-hidden="true">→</span>
+        <Link href={panel.href} className={styles.primaryAction}>
+          {panel.label} <span aria-hidden="true">→</span>
         </Link>
         <Link href="/dersler" className={styles.secondaryAction}>Dersleri görüntüle</Link>
       </div>

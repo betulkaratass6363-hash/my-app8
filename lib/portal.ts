@@ -11,6 +11,12 @@ export const roleLabels: Record<Role, string> = {
   yonetici: "Yönetici",
 };
 
+export const rolePanels = {
+  ogrenci: { href: "/panel", label: "Panelim" },
+  ogretmen: { href: "/ogretmen", label: "Öğretmen paneli" },
+  yonetici: { href: "/yonetim", label: "Yönetim paneli" },
+} as const satisfies Record<Role, { href: string; label: string }>;
+
 export type Profile = { id: string; ad: string; soyad: string; rol: Role };
 export type Course = {
   id: number;

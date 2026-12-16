@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requirePortalSession, roleLabels, type Role } from "@/lib/portal";
+import { requirePortalSession, roleLabels, rolePanels, type Role } from "@/lib/portal";
 
 const bucket = "ders-teslimleri";
 const uploadLimit = 4 * 1024 * 1024;
@@ -30,9 +30,10 @@ function failed(path: string): never {
   notice(path, "İşlem tamamlanamadı. Bilgileri ve erişim yetkini kontrol et.", true);
 }
 
-export async function saveCourse(courseId: string | null, form: FormData) {
+export async function saveCourse(courseId: string | null, dashboard: boolean, form: FormData) {
   const { db, user, profile } = await requirePortalSession();
-  const path = courseId ? coursePath(courseId) : "/dersler";
+  const newCoursePath = dashboard ? rolePanels[profile.rol].href : "/dersler";
+  const path = courseId ? coursePath(courseId) : newCoursePath;
   if (profile.rol === "ogrenci") failed(path);
 
   const ad = text(form, "ad");
@@ -144,8 +145,8 @@ export async function gradeSubmission(courseId: string, submissionId: string, fo
 }
 
 export async function updateRole(userId: string, form: FormData) {
-  const path = "/panel";
-  const { db, profile } = await requirePortalSession();
+  const path = "/yonetim";
+  const { db, user, profile } = await requirePortalSession();
   const role = text(form, "rol");
   if (profile.rol !== "yonetici" || !Object.hasOwn(roleLabels, role)) failed(path);
 
@@ -155,5 +156,5 @@ export async function updateRole(userId: string, form: FormData) {
     notice(path, "Rolü değiştirmeden önce bu öğretmenin derslerini başka bir öğretmene ata.", true);
   }
   if (error) failed(path);
-  notice(path, "Kullanıcı rolü güncellendi.");
+  notice(user.id === userId ? rolePanels[role as Role].href : path, "Kullanıcı rolü güncellendi.");
 }
