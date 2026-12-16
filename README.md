@@ -2,6 +2,12 @@
 
 WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js, Supabase Auth, PostgreSQL ve Supabase Storage kullanır.
 
+[GitHub deposu](https://github.com/betulkaratass6363-hash/my-app8) · [Canlı uygulama](https://my-app8-eosin.vercel.app)
+
+## Mevcut kurulumda yetki güncellemesi
+
+Önceden kurulmuş bir Supabase projesinde [supabase/yetki-guncellemesi.sql](supabase/yetki-guncellemesi.sql) dosyasını **SQL Editor** üzerinden çalıştır. Bu güncelleme mevcut kayıtları korur. Yeni kurulum SQL’i bu kuralları zaten içerir.
+
 ## Supabase kurulumu
 
 1. Supabase'de doğru projeyi aç. **SQL Editor → New query** ekranına [supabase/sifirla-ve-kur.sql](supabase/sifirla-ve-kur.sql) dosyasının tamamını yapıştır ve **Run** düğmesine bas. Betik boş bir projeyi kurar. Var olan projede `kullanicilar`, `dersler`, `kayitlar`, `odevler` ve `teslimler` tablolarını verileriyle birlikte silip yeniden oluşturur. Auth hesapları ve Storage dosyaları korunur. Mevcut hesaplar öğrenci rolüyle yeniden profillenir. Saklanacak tablo verilerini önce yedekle.
@@ -50,3 +56,12 @@ Vercel'de `my-app8` projesinin **Settings → Environment Variables** bölümün
 - **Yönetici** hesabıyla **Yönetim paneli** bölümünden kullanıcı rollerini değiştir, ders aç ve öğretmen ata. Ders sayfasından öğrenci kayıtları ekleyip kaldırabilir, ödevleri ve teslimleri inceleyebilirsin. Bir öğretmenin rolünü değiştirmeden önce derslerini başka bir öğretmene ata.
 
 Teslim dosyaları özel `ders-teslimleri` alanında tutulur. Veritabanında dosyanın yolu saklanır. Bir ders kaydı kaldırıldığında öğrencinin önceki teslimleri ve puanları korunur.
+
+## Canlı teslim kontrolü
+
+Yönetici, öğretmen ve öğrenci hesaplarıyla aynı ders üzerinden şu adımları kontrol et.
+
+1. Yönetici bir ders açıp öğretmen ata. Öğretmen ders bilgisini düzenlesin ve bir ödev yayımlasın.
+2. Öğrenci derse kaydolsun, bir PDF ekleyerek ödevi teslim etsin. İkinci ders kaydının ve ikinci teslimin reddedildiğini kontrol et. Test için son tarihi geçmiş bir ödevde geç teslim yap.
+3. Öğretmen dosyayı açıp puan versin. Yönetici öğrenci kaydını kaldırdığında **Derslerim** bölümünün güncellendiğini, öğrencinin önceki teslimini ve puanını görmeye devam ettiğini kontrol et.
+4. Yönetici dersin öğretmenini değiştirdiğinde eski öğretmen oturumunda öğrenci kayıtları ve teslimlere ulaşılamadığını kontrol et.

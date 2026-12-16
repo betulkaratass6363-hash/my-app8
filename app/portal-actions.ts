@@ -34,24 +34,35 @@ export async function saveCourse(courseId: string | null, dashboard: boolean, fo
   const { db, user, profile } = await requirePortalSession();
   const newCoursePath = dashboard ? rolePanels[profile.rol].href : "/dersler";
   const path = courseId ? coursePath(courseId) : newCoursePath;
-  if (profile.rol === "ogrenci") failed(path);
+  if (profile.rol === "ogrenci" || (courseId && profile.rol !== "ogretmen")) failed(path);
 
   const ad = text(form, "ad");
   const aciklama = text(form, "aciklama");
   if (!ad || ad.length > 120 || aciklama.length > 2000) failed(path);
 
-  const values = {
-    ad,
-    aciklama,
-    ogretmen_id: profile.rol === "yonetici" ? text(form, "ogretmen_id") : user.id,
-  };
-
   const request = courseId
-    ? db.from("dersler").update(values).eq("id", courseId)
-    : db.from("dersler").insert(values);
+    ? db.from("dersler").update({ ad, aciklama }).eq("id", courseId)
+    : db.from("dersler").insert({
+      ad,
+      aciklama,
+      ogretmen_id: profile.rol === "yonetici" ? text(form, "ogretmen_id") : user.id,
+    });
   const { data, error } = await request.select("id").single();
   if (error) failed(path);
   notice(`/dersler/${data.id}`, courseId ? "Ders güncellendi." : "Ders oluşturuldu.");
+}
+
+export async function assignTeacher(courseId: string, form: FormData) {
+  const path = coursePath(courseId);
+  const { db, profile } = await requirePortalSession();
+  if (profile.rol !== "yonetici") failed(path);
+
+  const teacherId = text(form, "ogretmen_id");
+  const { error } = await db.from("dersler").update({ ogretmen_id: teacherId })
+    .eq("id", courseId).select("id").single();
+  if (error?.code === "23503") notice(path, "Öğretmen rolündeki bir kullanıcıyı seç.", true);
+  if (error) failed(path);
+  notice(path, "Dersin öğretmeni güncellendi.");
 }
 
 export async function addEnrollment(courseId: string, form: FormData) {

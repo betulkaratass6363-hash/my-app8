@@ -13,7 +13,8 @@ drop table if exists public.teslimler, public.odevler, public.kayitlar,
   public.dersler, public.kullanicilar;
 
 create schema if not exists portal_private;
-drop function if exists portal_private.yeni_teslim(),
+drop function if exists portal_private.ders_duzenleme_kontrolu(),
+  portal_private.yeni_teslim(),
   portal_private.yeni_profil(), portal_private.rolum(),
   portal_private.kendi_dersim(bigint), portal_private.kendi_odevim(bigint),
   portal_private.kaydim_var(bigint), portal_private.odeve_erisebilirim(bigint),
@@ -253,6 +254,34 @@ create policy yonetici_rol_degistirir on public.kullanicilar for update to authe
   using ((select portal_private.rolum()) = 'yonetici')
   with check ((select portal_private.rolum()) = 'yonetici');
 
+create function portal_private.ders_duzenleme_kontrolu()
+returns trigger language plpgsql security invoker set search_path = '' as $$
+declare
+  rol public.kullanici_rolu;
+begin
+  if current_user <> 'authenticated' then
+    return new;
+  end if;
+
+  rol := portal_private.rolum();
+  if rol = 'yonetici'
+     and (new.ad, new.aciklama) is distinct from (old.ad, old.aciklama) then
+    raise exception 'Ders bilgilerini yalnızca atanmış öğretmen düzenleyebilir.' using errcode = '42501';
+  end if;
+  if rol = 'ogretmen' and new.ogretmen_id is distinct from old.ogretmen_id then
+    raise exception 'Dersin öğretmenini yalnızca yönetici değiştirebilir.' using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function portal_private.ders_duzenleme_kontrolu() from public, anon, authenticated;
+
+create trigger portal_ders_duzenleme_kontrolu
+before update on public.dersler for each row
+execute function portal_private.ders_duzenleme_kontrolu();
+
 create policy dersleri_gor on public.dersler for select to authenticated
   using ((select portal_private.rolum()) is not null);
 create policy ders_ac on public.dersler for insert to authenticated with check (
@@ -260,16 +289,19 @@ create policy ders_ac on public.dersler for insert to authenticated with check (
   or ((select portal_private.rolum()) = 'ogretmen' and ogretmen_id = (select auth.uid()))
 );
 create policy ders_guncelle on public.dersler for update to authenticated
-  using ((select portal_private.rolum()) = 'yonetici' or ogretmen_id = (select auth.uid()))
+  using (
+    (select portal_private.rolum()) = 'yonetici'
+    or ((select portal_private.rolum()) = 'ogretmen' and ogretmen_id = (select auth.uid()))
+  )
   with check (
     (select portal_private.rolum()) = 'yonetici'
     or ((select portal_private.rolum()) = 'ogretmen' and ogretmen_id = (select auth.uid()))
   );
 
 create policy kayitlari_gor on public.kayitlar for select to authenticated using (
-  ogrenci_id = (select auth.uid())
-  or (select portal_private.rolum()) = 'yonetici'
-  or portal_private.kendi_dersim(ders_id)
+  (select portal_private.rolum()) = 'yonetici'
+  or ((select portal_private.rolum()) = 'ogrenci' and ogrenci_id = (select auth.uid()))
+  or ((select portal_private.rolum()) = 'ogretmen' and portal_private.kendi_dersim(ders_id))
 );
 create policy kayit_ekle on public.kayitlar for insert to authenticated with check (
   ((select portal_private.rolum()) = 'yonetici' and portal_private.ogrenci_mi(ogrenci_id))
@@ -280,7 +312,7 @@ create policy yonetici_kayit_siler on public.kayitlar for delete to authenticate
 
 create policy odevleri_gor on public.odevler for select to authenticated using (
   (select portal_private.rolum()) = 'yonetici'
-  or portal_private.kendi_dersim(ders_id)
+  or ((select portal_private.rolum()) = 'ogretmen' and portal_private.kendi_dersim(ders_id))
   or ((select portal_private.rolum()) = 'ogrenci'
       and (portal_private.kaydim_var(ders_id) or portal_private.teslimim_var(id)))
 );
@@ -288,9 +320,9 @@ create policy ogretmen_odev_ekler on public.odevler for insert to authenticated
   with check ((select portal_private.rolum()) = 'ogretmen' and portal_private.kendi_dersim(ders_id));
 
 create policy teslimleri_gor on public.teslimler for select to authenticated using (
-  ogrenci_id = (select auth.uid())
-  or (select portal_private.rolum()) = 'yonetici'
-  or portal_private.kendi_odevim(odev_id)
+  (select portal_private.rolum()) = 'yonetici'
+  or ((select portal_private.rolum()) = 'ogrenci' and ogrenci_id = (select auth.uid()))
+  or ((select portal_private.rolum()) = 'ogretmen' and portal_private.kendi_odevim(odev_id))
 );
 create policy ogrenci_teslim_eder on public.teslimler for insert to authenticated with check (
   (select portal_private.rolum()) = 'ogrenci'
@@ -319,8 +351,8 @@ create policy portal_dosya_gor on storage.objects for select to authenticated us
   bucket_id = 'ders-teslimleri'
   and (
     (select portal_private.rolum()) = 'yonetici'
-    or split_part(name, '/', 1) = (select auth.uid())::text
-    or portal_private.dosya_ogretmeniyim(name)
+    or ((select portal_private.rolum()) = 'ogrenci' and split_part(name, '/', 1) = (select auth.uid())::text)
+    or ((select portal_private.rolum()) = 'ogretmen' and portal_private.dosya_ogretmeniyim(name))
   )
 );
 

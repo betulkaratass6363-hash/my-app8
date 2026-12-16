@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import {
   addEnrollment, createAssignment, gradeSubmission, removeEnrollment, submitAssignment,
 } from "@/app/portal-actions";
-import { CourseForm } from "@/app/ui/course-form";
+import { CourseForm, TeacherAssignmentForm } from "@/app/ui/course-form";
 import { Notice, Portal, SubmissionDetails, type PageQuery } from "@/app/ui/portal";
 import {
   formatDate, fullName, requirePortalSession,
@@ -81,8 +81,17 @@ export default async function CoursePage({ params, searchParams }: {
       {(admin || teacher) && (
         <div className="portal-grid">
           <section className="portal-card">
-            <h2>Ders bilgilerini düzenle</h2>
-            <CourseForm course={course} teachers={admin ? (people?.data?.filter((person) => person.rol === "ogretmen") ?? []) : undefined} />
+            {admin ? (
+              <>
+                <h2>Öğretmen ata</h2>
+                {people?.data && <TeacherAssignmentForm course={course} teachers={people.data.filter((person) => person.rol === "ogretmen")} />}
+              </>
+            ) : (
+              <>
+                <h2>Ders bilgilerini düzenle</h2>
+                <CourseForm course={course} />
+              </>
+            )}
           </section>
           <section className="portal-card">
             <h2>Kayıtlı öğrenciler</h2>
