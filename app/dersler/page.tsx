@@ -1,8 +1,18 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 async function DersListesi() {
+  await connection();
+
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  ) {
+    return <p className="mt-4">Ders listesi için Supabase bağlantısı henüz ayarlanmadı.</p>;
+  }
+
   const supabase = await createClient();
   const { data: dersler, error } = await supabase
     .from("dersler")
@@ -10,7 +20,16 @@ async function DersListesi() {
     .order("id");
 
   if (error) {
-    return <p className="mt-4 text-red-600">Hata: {error.message}</p>;
+    const message =
+      error.code === "PGRST205"
+        ? "Ders listesi henüz hazırlanmadı."
+        : "Ders listesi şu anda yüklenemiyor.";
+
+    return <p className="mt-4">{message}</p>;
+  }
+
+  if (dersler.length === 0) {
+    return <p className="mt-4">Listelenecek ders bulunamadı.</p>;
   }
 
   return (
