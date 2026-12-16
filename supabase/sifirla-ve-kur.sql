@@ -1,5 +1,26 @@
--- Yeni bir Supabase projesinde SQL Editor üzerinden bir kez çalıştırın.
+-- Bu dosyanın tamamını Supabase SQL Editor'da tek sorgu olarak çalıştırın.
+-- DİKKAT: Beş uygulama tablosu ve içindeki bütün kayıtlar silinir.
+-- Supabase Auth hesapları ve Storage dosyaları korunur.
+-- Korunan Auth hesaplarının portal profilleri öğrenci rolüyle yeniden oluşturulur.
 begin;
+
+drop trigger if exists portal_yeni_profil on auth.users;
+drop policy if exists portal_dosya_ekle on storage.objects;
+drop policy if exists portal_dosya_gor on storage.objects;
+
+-- CASCADE kullanılmaz. Başka bir nesne bu tablolara bağlıysa işlem durur.
+drop table if exists public.teslimler, public.odevler, public.kayitlar,
+  public.dersler, public.kullanicilar;
+
+create schema if not exists portal_private;
+drop function if exists portal_private.yeni_teslim(),
+  portal_private.yeni_profil(), portal_private.rolum(),
+  portal_private.kendi_dersim(bigint), portal_private.kendi_odevim(bigint),
+  portal_private.kaydim_var(bigint), portal_private.odeve_erisebilirim(bigint),
+  portal_private.teslimim_var(bigint), portal_private.ogrencim(uuid),
+  portal_private.ogrenci_mi(uuid), portal_private.dosya_yukleyebilirim(text),
+  portal_private.teslim_dosyasi_yuklu(text), portal_private.dosya_ogretmeniyim(text);
+drop type if exists public.kullanici_rolu;
 
 create type public.kullanici_rolu as enum ('ogrenci', 'ogretmen', 'yonetici');
 
@@ -61,7 +82,6 @@ create index teslimler_ogrenci_idx on public.teslimler (ogrenci_id);
 
 -- Yardımcılar API'ye açılmayan bir şemada yer alır. Her yardımcı kararını
 -- oturumun auth.uid() değerine göre verir ve RLS döngülerini önler.
-create schema portal_private;
 revoke all on schema portal_private from public;
 grant usage on schema portal_private to authenticated;
 alter default privileges in schema portal_private revoke execute on functions from public;
@@ -288,7 +308,9 @@ create policy ogretmen_puanlar on public.teslimler for update to authenticated
   );
 
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('ders-teslimleri', 'ders-teslimleri', false, 4194304);
+values ('ders-teslimleri', 'ders-teslimleri', false, 4194304)
+on conflict (id) do update
+set public = excluded.public, file_size_limit = excluded.file_size_limit;
 
 -- Yükleme yolu öğrenci_uuid/ödev_id/benzersiz-dosya_adı şeklindedir.
 create policy portal_dosya_ekle on storage.objects for insert to authenticated
@@ -302,4 +324,5 @@ create policy portal_dosya_gor on storage.objects for select to authenticated us
   )
 );
 
+notify pgrst, 'reload schema';
 commit;

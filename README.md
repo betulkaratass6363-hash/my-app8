@@ -4,7 +4,7 @@ WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js, Supabase Auth, P
 
 ## Supabase kurulumu
 
-1. Supabase'de proje oluştur. **SQL Editor → New query** ekranında [supabase/kurulum.sql](supabase/kurulum.sql) dosyasının tamamını yapıştırıp **Run** düğmesine bas. Betik yeni proje içindir ve bir kez çalıştırılır. Aynı tablolara sahip bir projede kurulum çakışırsa değişikliklerin tamamı geri alınır.
+1. Supabase'de doğru projeyi aç. **SQL Editor → New query** ekranına [supabase/sifirla-ve-kur.sql](supabase/sifirla-ve-kur.sql) dosyasının tamamını yapıştır ve **Run** düğmesine bas. Betik boş bir projeyi kurar. Var olan projede `kullanicilar`, `dersler`, `kayitlar`, `odevler` ve `teslimler` tablolarını verileriyle birlikte silip yeniden oluşturur. Auth hesapları ve Storage dosyaları korunur. Mevcut hesaplar öğrenci rolüyle yeniden profillenir. Saklanacak tablo verilerini önce yedekle.
 2. **Connect** ekranından proje URL'sini ve publishable key'i kopyala. Yerelde proje köküne, Git tarafından yok sayılan `.env.local` dosyasını ekle.
 
    ```dotenv
@@ -41,7 +41,7 @@ npm run dev
 
 Ana sayfa için `http://localhost:3000` adresini aç. Üretim kontrolü için `npm run lint` ve `npm run build` çalıştır.
 
-Vercel kullanıyorsan GitHub deposunu içe aktar. Aynı iki değeri **Project → Settings → Environment Variables** bölümüne ekleyip yeniden dağıtım yap. GitHub repository variables ayarı tek başına Vercel derlemesine aktarılmaz.
+Vercel'de `my-app8` projesinin **Settings → Environment Variables** bölümünde bu iki değeri **Production** için ayarla. Değerler değiştiyse **Deployments** ekranından son Production dağıtımını yeniden çalıştır. GitHub repository variables ayarı tek başına Vercel derlemesine aktarılmaz. Vercel zaten aynı Supabase projesine bağlıysa tabloları yeniden oluşturduktan sonra bağlantı ayarlarını tekrar girmen gerekmez.
 
 ## Kullanım
 
