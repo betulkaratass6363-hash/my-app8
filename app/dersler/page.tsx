@@ -1,56 +1,57 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { CourseForm } from "@/app/ui/course-form";
+import { Notice, Portal, type PageQuery } from "@/app/ui/portal";
+import { fullName, getPortalSession, type Course, type Profile } from "@/lib/portal";
 
-async function DersListesi() {
+export const instant = false;
+
+export default async function Dersler({ searchParams }: { searchParams: PageQuery }) {
   await connection();
-
-  if (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  ) {
-    return <p className="mt-4">Ders listesi için Supabase bağlantısı henüz ayarlanmadı.</p>;
+  const [session, { mesaj, hata }] = await Promise.all([getPortalSession(), searchParams]);
+  if (session.status !== "ready") {
+    return (
+      <main className="auth-page portal">
+        <div className="auth-card">
+          <Link className="portal-link" href="/">← Ana sayfa</Link>
+          <h1>Dersler</h1>
+          <p>{session.status === "setup"
+            ? "Ders listesi için Supabase bağlantısı henüz ayarlanmadı."
+            : "Ders kataloğunu görmek için portal hesabınla oturum aç."}</p>
+          <Link className="portal-button" href="/giris">Oturum aç →</Link>
+        </div>
+      </main>
+    );
   }
 
-  const supabase = await createClient();
-  const { data: dersler, error } = await supabase
-    .from("dersler")
-    .select("id, ad")
-    .order("id");
-
-  if (error) {
-    const message =
-      error.code === "PGRST205"
-        ? "Ders listesi henüz hazırlanmadı."
-        : "Ders listesi şu anda yüklenemiyor.";
-
-    return <p className="mt-4">{message}</p>;
-  }
-
-  if (dersler.length === 0) {
-    return <p className="mt-4">Listelenecek ders bulunamadı.</p>;
-  }
+  const { db, profile } = session;
+  const [courses, teachers] = await Promise.all([
+    db.from("dersler").select("id, ad, aciklama, ogretmen_id").order("ad").returns<Course[]>(),
+    db.from("kullanicilar").select("id, ad, soyad").eq("rol", "ogretmen").order("ad")
+      .returns<Pick<Profile, "id" | "ad" | "soyad">[]>(),
+  ]);
+  const teacherNames = new Map(teachers.data?.map((teacher) => [teacher.id, fullName(teacher)]));
 
   return (
-    <ul className="mt-4 list-disc pl-6">
-      {dersler.map((ders) => (
-        <li key={ders.id}>{ders.ad}</li>
-      ))}
-    </ul>
-  );
-}
-
-export default function Dersler() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold">Dersler</h1>
-      <Suspense fallback={<p className="mt-4">Yükleniyor...</p>}>
-        <DersListesi />
-      </Suspense>
-      <Link href="/" className="mt-4 inline-block underline">
-        Ana sayfa
-      </Link>
-    </main>
+    <Portal profile={profile} title="Ders kataloğu" intro="Dersleri ve dersi veren öğretmenleri görüntüle.">
+      <Notice message={mesaj} error={hata === "1"} />
+      {(courses.error || teachers.error) && <Notice error message="Ders bilgileri yüklenemedi. Supabase tablolarını ve bağlantıyı kontrol et." />}
+      {courses.data?.length === 0 && <p className="portal-card">Henüz ders oluşturulmamış.</p>}
+      <ul className="portal-grid">
+        {courses.data?.map((course) => (
+          <li className="portal-card" key={course.id}>
+            <h2><Link className="portal-link" href={`/dersler/${course.id}`}>{course.ad} →</Link></h2>
+            <p className="portal-meta">{teacherNames.get(course.ogretmen_id) ?? "Öğretmen bilgisi alınamadı"}</p>
+            {course.aciklama && <p className="portal-copy">{course.aciklama}</p>}
+          </li>
+        ))}
+      </ul>
+      {profile.rol !== "ogrenci" && (
+        <section className="portal-card portal-section">
+          <h2>Yeni ders</h2>
+          <CourseForm teachers={profile.rol === "yonetici" ? (teachers.data ?? []) : undefined} />
+        </section>
+      )}
+    </Portal>
   );
 }

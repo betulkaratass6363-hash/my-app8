@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kampüs Portalı
 
-## Getting Started
+WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js, Supabase Auth, PostgreSQL ve Supabase Storage kullanır.
 
-First, run the development server:
+## Supabase kurulumu
+
+1. Supabase'de proje oluştur. **SQL Editor → New query** ekranında [supabase/kurulum.sql](supabase/kurulum.sql) dosyasının tamamını yapıştırıp **Run** düğmesine bas. Betik yeni proje içindir ve bir kez çalıştırılır. Aynı tablolara sahip bir projede kurulum çakışırsa değişikliklerin tamamı geri alınır.
+2. **Connect** ekranından proje URL'sini ve publishable key'i kopyala. Yerelde proje köküne, Git tarafından yok sayılan `.env.local` dosyasını ekle.
+
+   ```dotenv
+   NEXT_PUBLIC_SUPABASE_URL=https://PROJE_KODU.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+
+3. Supabase **Authentication → URL Configuration** bölümünde **Site URL** alanına uygulamanın adresini gir. Yerel geliştirmede bu adres `http://localhost:3000`. E-posta onayından sonra tarayıcıda doğrudan oturum açmak istersen, **Authentication → Email Templates → Confirm signup** şablonundaki onay bağlantısının adresini şu değerle değiştir.
+
+   ```text
+   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email
+   ```
+
+4. Uygulamadan bir hesap açıp e-posta onayını tamamla. İlk yöneticiyi atamak için SQL Editor'da aşağıdaki sorguyu çalıştır ve örnek adresi kendi onaylanmış hesabının adresiyle değiştir. İlk okul hesabı da dahil olmak üzere bütün kayıtlar başlangıçta öğrenci rolü alır.
+
+   ```sql
+   update public.kullanicilar k
+   set rol = 'yonetici'
+   from auth.users u
+   where k.id = u.id
+     and lower(u.email) = lower('kendi-adresin@example.com')
+     and u.email_confirmed_at is not null
+   returning k.id, k.ad, k.soyad, k.rol;
+   ```
+
+   Sorgu satır döndürüyorsa yönetici hesabı hazırdır. Yönetici olarak giriş yaptıktan sonra **Panel → Kullanıcılar ve roller** bölümünden başka bir hesabı öğretmen yapabilirsin.
+
+## Uygulamayı çalıştırma
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ana sayfa için `http://localhost:3000` adresini aç. Üretim kontrolü için `npm run lint` ve `npm run build` çalıştır.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Vercel kullanıyorsan GitHub deposunu içe aktar. Aynı iki değeri **Project → Settings → Environment Variables** bölümüne ekleyip yeniden dağıtım yap. GitHub repository variables ayarı tek başına Vercel derlemesine aktarılmaz.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Kullanım
 
-## Learn More
+- **Öğrenci** hesabıyla ders kataloğundan derse kaydol, ödevi metin veya bağlantı olarak gönder ve gerekiyorsa 4 MB'a kadar bir dosya ekle. Teslim geçmişi ve puanlar **Panel** ekranında görünür.
+- **Öğretmen** hesabıyla **Dersler** bölümünden kendi dersini aç. Ders sayfasında öğrenci kayıtlarını incele, ödev oluştur ve teslimlere 0–100 arasında tam sayı puan ver.
+- **Yönetici** hesabıyla kullanıcı rollerini panelden değiştir. Ders kataloğundan ders aç ve öğretmen ata. Ders sayfasından öğrenci kayıtları ekleyip kaldırabilir, ödevleri ve teslimleri inceleyebilirsin. Bir öğretmenin rolünü değiştirmeden önce derslerini başka bir öğretmene ata.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Teslim dosyaları özel `ders-teslimleri` alanında tutulur. Veritabanında dosyanın yolu saklanır. Bir ders kaydı kaldırıldığında öğrencinin önceki teslimleri ve puanları korunur.

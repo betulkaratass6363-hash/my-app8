@@ -1,0 +1,159 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requirePortalSession, roleLabels, type Role } from "@/lib/portal";
+
+const bucket = "ders-teslimleri";
+const uploadLimit = 4 * 1024 * 1024;
+
+function text(form: FormData, key: string) {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function numericId(value: string) {
+  return /^[1-9]\d{0,17}$/.test(value);
+}
+
+function coursePath(courseId: string) {
+  if (!numericId(courseId)) redirect("/dersler");
+  return `/dersler/${courseId}`;
+}
+
+function notice(path: string, message: string, error = false): never {
+  const query = new URLSearchParams({ mesaj: message });
+  if (error) query.set("hata", "1");
+  redirect(`${path}?${query}`);
+}
+
+function failed(path: string): never {
+  notice(path, "İşlem tamamlanamadı. Bilgileri ve erişim yetkini kontrol et.", true);
+}
+
+export async function saveCourse(courseId: string | null, form: FormData) {
+  const { db, user, profile } = await requirePortalSession();
+  const path = courseId ? coursePath(courseId) : "/dersler";
+  if (profile.rol === "ogrenci") failed(path);
+
+  const ad = text(form, "ad");
+  const aciklama = text(form, "aciklama");
+  if (!ad || ad.length > 120 || aciklama.length > 2000) failed(path);
+
+  const values = {
+    ad,
+    aciklama,
+    ogretmen_id: profile.rol === "yonetici" ? text(form, "ogretmen_id") : user.id,
+  };
+
+  const request = courseId
+    ? db.from("dersler").update(values).eq("id", courseId)
+    : db.from("dersler").insert(values);
+  const { data, error } = await request.select("id").single();
+  if (error) failed(path);
+  notice(`/dersler/${data.id}`, courseId ? "Ders güncellendi." : "Ders oluşturuldu.");
+}
+
+export async function addEnrollment(courseId: string, form: FormData) {
+  const path = coursePath(courseId);
+  const { db, user, profile } = await requirePortalSession();
+  if (profile.rol === "ogretmen") failed(path);
+  const ogrenciId = profile.rol === "yonetici" ? text(form, "ogrenci_id") : user.id;
+  const { error } = await db.from("kayitlar").insert({ ders_id: courseId, ogrenci_id: ogrenciId });
+  if (error?.code === "23505") notice(path, "Öğrenci bu derse zaten kayıtlı.", true);
+  if (error) failed(path);
+  notice(path, "Ders kaydı oluşturuldu.");
+}
+
+export async function removeEnrollment(courseId: string, studentId: string) {
+  const path = coursePath(courseId);
+  const { db, profile } = await requirePortalSession();
+  if (profile.rol !== "yonetici") failed(path);
+  const { error } = await db.from("kayitlar").delete()
+    .eq("ders_id", courseId).eq("ogrenci_id", studentId).select("ders_id").single();
+  if (error) failed(path);
+  notice(path, "Ders kaydı kaldırıldı.");
+}
+
+export async function createAssignment(courseId: string, form: FormData) {
+  const path = coursePath(courseId);
+  const { db, profile } = await requirePortalSession();
+  if (profile.rol !== "ogretmen") failed(path);
+  const baslik = text(form, "baslik");
+  const aciklama = text(form, "aciklama");
+  const localDate = text(form, "son_teslim");
+  if (!baslik || baslik.length > 120 || aciklama.length > 4000 ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(localDate)) failed(path);
+
+  const due = new Date(`${localDate}:00+03:00`);
+  if (Number.isNaN(due.getTime())) failed(path);
+
+  const { error } = await db.from("odevler").insert({
+    ders_id: courseId, baslik, aciklama, son_teslim: due.toISOString(),
+  });
+  if (error) failed(path);
+  notice(path, "Ödev yayımlandı.");
+}
+
+export async function submitAssignment(courseId: string, assignmentId: string, form: FormData) {
+  const path = coursePath(courseId);
+  const { db, user, profile } = await requirePortalSession();
+  if (profile.rol !== "ogrenci" || !numericId(assignmentId)) failed(path);
+
+  const icerik = text(form, "icerik");
+  const file = form.get("dosya");
+  if (!icerik || icerik.length > 8000) failed(path);
+
+  const [assignment, existing] = await Promise.all([
+    db.from("odevler").select("id").eq("id", assignmentId).eq("ders_id", courseId).maybeSingle(),
+    db.from("teslimler").select("id").eq("odev_id", assignmentId).eq("ogrenci_id", user.id).maybeSingle(),
+  ]);
+  if (existing.data) notice(path, "Bu ödevi daha önce teslim ettin.", true);
+  if (existing.error || assignment.error || !assignment.data) failed(path);
+
+  let dosya_yolu: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > uploadLimit) notice(path, "Dosya boyutu en fazla 4 MB olabilir.", true);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+    dosya_yolu = `${user.id}/${assignmentId}/${crypto.randomUUID()}-${safeName || "dosya"}`;
+    const { error } = await db.storage.from(bucket).upload(dosya_yolu, file, {
+      contentType: "application/octet-stream",
+    });
+    if (error) notice(path, "Dosya yüklenemedi. Ders kaydını kontrol edip tekrar dene.", true);
+  }
+
+  const { error } = await db.from("teslimler").insert({
+    odev_id: assignmentId, ogrenci_id: user.id, icerik, dosya_yolu,
+  });
+  if (error?.code === "23505") notice(path, "Bu ödevi daha önce teslim ettin.", true);
+  if (error) failed(path);
+  notice(path, "Ödev teslim edildi.");
+}
+
+export async function gradeSubmission(courseId: string, submissionId: string, form: FormData) {
+  const path = coursePath(courseId);
+  const { db, profile } = await requirePortalSession();
+  const value = text(form, "puan");
+  if (profile.rol !== "ogretmen" || !numericId(submissionId)
+    || !/^(?:100|[1-9]?\d)$/.test(value)) {
+    notice(path, "0 ile 100 arasında bir tam sayı gir.", true);
+  }
+  const { error } = await db.from("teslimler").update({ puan: Number(value) })
+    .eq("id", submissionId).select("id").single();
+  if (error) failed(path);
+  notice(path, "Puan kaydedildi.");
+}
+
+export async function updateRole(userId: string, form: FormData) {
+  const path = "/panel";
+  const { db, profile } = await requirePortalSession();
+  const role = text(form, "rol");
+  if (profile.rol !== "yonetici" || !Object.hasOwn(roleLabels, role)) failed(path);
+
+  const { error } = await db.from("kullanicilar").update({ rol: role as Role })
+    .eq("id", userId).select("id").single();
+  if (error?.code === "23503") {
+    notice(path, "Rolü değiştirmeden önce bu öğretmenin derslerini başka bir öğretmene ata.", true);
+  }
+  if (error) failed(path);
+  notice(path, "Kullanıcı rolü güncellendi.");
+}

@@ -1,0 +1,51 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { signOut } from "@/app/auth-actions";
+import { formatDate, fullName, roleLabels, type Profile, type Submission } from "@/lib/portal";
+
+export type PageQuery = Promise<{ mesaj?: string; hata?: string }>;
+
+export function Portal({ profile, title, intro, children }: {
+  profile: Profile; title: string; intro?: string; children: ReactNode;
+}) {
+  return (
+    <div className="portal">
+      <header className="portal-header">
+        <div className="portal-wrap portal-bar">
+          <Link className="portal-brand" href="/">Kampüs Portalı</Link>
+          <nav aria-label="Portal menüsü">
+            <Link href="/panel">Panel</Link>
+            <Link href="/dersler">Dersler</Link>
+            <form action={signOut}><button className="portal-text-button">Çıkış yap</button></form>
+          </nav>
+        </div>
+      </header>
+      <main className="portal-wrap portal-main">
+        <div className="portal-heading">
+          <p className="portal-kicker">{roleLabels[profile.rol]} · {fullName(profile)}</p>
+          <h1>{title}</h1>
+          {intro && <p>{intro}</p>}
+        </div>
+        {children}
+      </main>
+    </div>
+  );
+}
+
+export function Notice({ message, error = false }: { message?: string; error?: boolean }) {
+  return message
+    ? <p className={`portal-notice${error ? " portal-error" : ""}`} role={error ? "alert" : "status"}>{message}</p>
+    : null;
+}
+
+export function SubmissionDetails({ submission }: { submission: Submission }) {
+  return (
+    <>
+      <p className="portal-copy">{submission.icerik}</p>
+      <p className="portal-meta">Teslim · {formatDate(submission.teslim_tarihi)} · {submission.puan === null ? "Puan bekleniyor" : `Puan ${submission.puan}/100`}</p>
+      {submission.dosya_yolu && (
+        <a className="portal-link" href={`/dosya/${submission.dosya_yolu}`}>Teslim dosyasını indir ↓</a>
+      )}
+    </>
+  );
+}
