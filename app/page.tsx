@@ -1,5 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { ProfileAvatar } from "@/app/ui/profile-avatar";
+import { fullName, getPortalSession, roleLabels } from "@/lib/portal";
 import styles from "./page.module.css";
 
 const roles = [
@@ -20,6 +24,66 @@ const roles = [
   },
 ];
 
+async function HomeProfileLink() {
+  await connection();
+  const session = await getPortalSession();
+
+  if (session.status === "ready") {
+    const name = fullName(session.profile);
+    return (
+      <Link href="/profil" className={`${styles.navAction} ${styles.accountLink}`}>
+        <ProfileAvatar profile={session.profile} />
+        <span className={styles.accountText}>
+          <strong title={name}>{name}</strong>
+          <span>Profilim · {roleLabels[session.profile.rol]}</span>
+        </span>
+      </Link>
+    );
+  }
+
+  if (session.status === "profile") {
+    return <Link href="/profil" className={styles.navAction}>Profilim</Link>;
+  }
+
+  return <Link href="/giris" className={styles.navAction}>Oturum aç</Link>;
+}
+
+async function HomeActions() {
+  await connection();
+  const session = await getPortalSession();
+
+  if (session.status === "ready") {
+    return (
+      <div className={styles.actions}>
+        <p className={styles.greeting}>Hoş geldin, {session.profile.ad}.</p>
+        <Link href="/panel" className={styles.primaryAction}>
+          Panelime git <span aria-hidden="true">→</span>
+        </Link>
+        <Link href="/dersler" className={styles.secondaryAction}>Dersleri görüntüle</Link>
+      </div>
+    );
+  }
+
+  if (session.status === "profile") {
+    return (
+      <div className={styles.actions}>
+        <Link href="/profil" className={styles.primaryAction}>
+          Profilime git <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.actions}>
+      <Link href="/giris" className={styles.primaryAction}>
+        Portala giriş <span aria-hidden="true">→</span>
+      </Link>
+      <Link href="/kayit" className={styles.secondaryAction}>Öğrenci hesabı aç</Link>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <div className={styles.page}>
@@ -32,7 +96,9 @@ export default function Home() {
           <nav aria-label="Ana menü" className={styles.nav}>
             <a href="#roller">Roller</a>
             <Link href="/dersler">Dersler</Link>
-            <Link href="/giris" className={styles.navAction}>Oturum aç</Link>
+            <Suspense fallback={<span className={styles.navPlaceholder} aria-hidden="true" />}>
+              <HomeProfileLink />
+            </Suspense>
           </nav>
         </div>
       </header>
@@ -46,12 +112,9 @@ export default function Home() {
               <p className={styles.intro}>
                 Ders kayıtları, ödev teslimleri ve puanlar için üniversite portalı.
               </p>
-              <div className={styles.actions}>
-                <Link href="/giris" className={styles.primaryAction}>
-                  Portala giriş <span aria-hidden="true">→</span>
-                </Link>
-                <Link href="/kayit" className={styles.secondaryAction}>Öğrenci hesabı aç</Link>
-              </div>
+              <Suspense fallback={<div className={styles.actionsPlaceholder} aria-hidden="true" />}>
+                <HomeActions />
+              </Suspense>
             </div>
             <div className={styles.heroVisual}>
               <Image

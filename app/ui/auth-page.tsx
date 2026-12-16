@@ -19,7 +19,10 @@ export async function AuthPage({ register, searchParams }: { register?: boolean;
         {session.status === "setup" ? (
           <Notice error message="Supabase bağlantısı henüz yapılandırılmadı." />
         ) : session.status === "profile" ? (
-          <Notice error message="Hesabın için portal profili bulunamadı. Supabase kurulum SQL’inin çalıştırıldığını kontrol et." />
+          <>
+            <Notice error message="Oturumun açık. Portal profilin şu anda yüklenemiyor." />
+            <Link className="portal-link" href="/profil">Profilime git →</Link>
+          </>
         ) : (
           <form className="portal-form" action={register ? signUp : signIn}>
             {register && (
@@ -33,9 +36,11 @@ export async function AuthPage({ register, searchParams }: { register?: boolean;
             <button>{register ? "Hesabı oluştur" : "Oturum aç"}</button>
           </form>
         )}
-        <Link className="portal-link" href={register ? "/giris" : "/kayit"}>
-          {register ? "Hesabın var mı? Oturum aç" : "Hesabın yok mu? Öğrenci hesabı aç"}
-        </Link>
+        {session.status !== "profile" && (
+          <Link className="portal-link" href={register ? "/giris" : "/kayit"}>
+            {register ? "Hesabın var mı? Oturum aç" : "Hesabın yok mu? Öğrenci hesabı aç"}
+          </Link>
+        )}
       </div>
     </main>
   );

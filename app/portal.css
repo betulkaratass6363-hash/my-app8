@@ -225,3 +225,57 @@
 .auth-card h1 {
   font-size: clamp(2rem, 6vw, 3.35rem);
 }
+
+.profile-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #dcebcf;
+  color: #17382d;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.profile-card {
+  gap: 1.5rem;
+  width: min(100%, 44rem);
+}
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-summary .profile-avatar {
+  width: 3.5rem;
+  font-size: 1.1rem;
+}
+
+.profile-summary h2,
+.profile-details dd {
+  overflow-wrap: anywhere;
+}
+
+.profile-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--portal-line);
+}
+
+.profile-details dt {
+  margin-bottom: 4px;
+  color: var(--portal-muted);
+  font-size: 0.85rem;
+}
+
+.profile-details dd {
+  margin: 0;
+  font-weight: 650;
+}

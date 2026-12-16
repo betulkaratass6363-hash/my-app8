@@ -69,7 +69,7 @@ export const getPortalSession = cache(async () => {
     .eq("id", user.id)
     .maybeSingle<Profile>();
 
-  if (profileError || !profile) return { status: "profile" } as const;
+  if (profileError || !profile) return { status: "profile", user } as const;
   return { status: "ready", db, user, profile } as const;
 });
 
