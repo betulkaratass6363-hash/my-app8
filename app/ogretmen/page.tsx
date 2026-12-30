@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { prepareSampleCourses } from "@/app/portal-actions";
 import { CourseForm } from "@/app/ui/course-form";
 import { DashboardBars, DashboardMetrics } from "@/app/ui/dashboard";
 import { Notice, Portal, type PageQuery } from "@/app/ui/portal";
@@ -72,6 +73,14 @@ export default async function TeacherPage({ searchParams }: { searchParams: Page
           <CourseForm dashboard />
         </section>
       </div>
+      <section className="portal-card" aria-labelledby="sample-course-heading">
+        <h2 id="sample-course-heading">Örnek derslerle başla</h2>
+        <p>Üç örnek derse toplam 15 haftalık konu ve 6 ödev eklenir. Dersler katalogda örnek olarak görünür.</p>
+        <form className="portal-form" action={prepareSampleCourses}>
+          <button>Örnek dersleri ekle</button>
+        </form>
+        <Link className="portal-link" href="/ornek?rol=ogretmen">Örnek öğretmen paneline bak →</Link>
+      </section>
     </Portal>
   );
 }

@@ -612,3 +612,104 @@
   .dashboard-bar-fill,
   .weekly-item[open] .weekly-content { animation: none; }
 }
+
+.demo-intro {
+  display: grid;
+  gap: 7px;
+  border-radius: 16px;
+  padding: clamp(20px, 5vw, 52px);
+  color: #fffdf3;
+  background:
+    linear-gradient(90deg, #17382d 25%, #17382df0 51%, #17382d61 100%),
+    url("/kampus.webp") center 48% / cover;
+}
+
+.demo-intro h1 {
+  margin-block: 4px 7px;
+}
+
+.demo-label {
+  color: #dcebcf;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.demo-disclosure {
+  max-width: 42ch;
+}
+
+.demo-views,
+.dashboard-welcome-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.demo-views > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 7px;
+  background: #fffef9;
+  font-weight: 720;
+}
+
+.demo-views > a[aria-current] {
+  color: #fffef9;
+  background: var(--portal-action);
+  border-color: var(--portal-action);
+}
+
+.demo-views > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.demo-course-details,
+.dashboard-welcome {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 14px 24px;
+}
+
+.demo-weeks,
+.dashboard-welcome ol {
+  margin: 8px 0 12px;
+  padding-inline-start: 22px;
+}
+
+.demo-weeks li,
+.dashboard-welcome li {
+  margin-bottom: 6px;
+}
+
+.dashboard-welcome {
+  background: #eef4e9;
+}
+
+.dashboard-welcome-picks {
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: #fffef9;
+  border: 1px solid var(--portal-line);
+}
+
+.dashboard-welcome-picks ul {
+  margin-top: 6px;
+}
+
+.dashboard-welcome-actions {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .demo-intro {
+    background:
+      linear-gradient(90deg, #17382df5, #17382dd0),
+      url("/kampus.webp") center / cover;
+  }
+}

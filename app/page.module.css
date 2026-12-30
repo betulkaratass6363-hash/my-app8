@@ -297,6 +297,7 @@
 @media (max-width: 420px) {
   .nav {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .navAction {

@@ -81,6 +81,7 @@ async function HomeActions() {
         Portala giriş <span aria-hidden="true">→</span>
       </Link>
       <Link href="/kayit" className={styles.secondaryAction}>Öğrenci hesabı aç</Link>
+      <Link href="/ornek" className={styles.secondaryAction}>Örnek kampüsü gez</Link>
     </div>
   );
 }
@@ -97,6 +98,7 @@ export default function Home() {
           <nav aria-label="Ana menü" className={styles.nav}>
             <a href="#roller">Roller</a>
             <Link href="/dersler">Dersler</Link>
+            <Link href="/ornek">Örnek kampüs</Link>
             <Suspense fallback={<span className={styles.navPlaceholder} aria-hidden="true" />}>
               <HomeProfileLink />
             </Suspense>

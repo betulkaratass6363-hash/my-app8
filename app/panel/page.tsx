@@ -36,11 +36,40 @@ export default async function Panel({ searchParams }: { searchParams: PageQuery 
   const pending = courses.data && submissions.data && assignments.data
     ? assignments.data.filter((assignment) => enrolledCourses.has(assignment.ders_id) && !delivered.has(assignment.id))
     : null;
+  const firstSteps = courses.data?.length === 0 && submissions.data?.length === 0;
+  const { data: picks } = firstSteps
+    ? await db.from("dersler").select("id, ad").order("ad").order("id").limit(3)
+      .returns<{ id: number; ad: string }[]>()
+    : { data: null };
 
   return (
     <Portal profile={profile} title={`Merhaba, ${profile.ad}`} intro="Derslerini ve hesabına açık işlemleri buradan yönet.">
       <Notice message={mesaj} error={hata === "1"} />
       {(courses.error || submissions.error || assignments.error) && <Notice error message="Bazı bilgiler yüklenemedi." />}
+      {firstSteps && (
+        <section className="portal-card dashboard-welcome" aria-labelledby="welcome-heading">
+          <div>
+            <h2 id="welcome-heading">İlk dersine başla</h2>
+            <ol>
+              <li>Katalogdan bir ders aç ve <strong>Derse kaydol</strong>’a bas.</li>
+              <li>Dersin haftalık konularını, slaytlarını ve ödevlerini aç.</li>
+              <li>Teslimlerini ve puanlarını bu panelden takip et.</li>
+            </ol>
+          </div>
+          {picks && picks.length > 0 && (
+            <div className="dashboard-welcome-picks">
+              <h3>Katalogdan dersler</h3>
+              <ul>{picks.map((course) => (
+                <li key={course.id}><Link className="portal-link" href={`/dersler/${course.id}`}>{course.ad} →</Link></li>
+              ))}</ul>
+            </div>
+          )}
+          <div className="dashboard-welcome-actions">
+            <Link className="portal-button" href="/dersler">Ders kataloğunu aç</Link>
+            <Link className="portal-link" href="/ornek">Örnek öğrenci panelini gör</Link>
+          </div>
+        </section>
+      )}
       <DashboardMetrics metrics={[
         { label: "Kayıtlı ders", value: courses.data?.length ?? null },
         { label: "Teslim bekleyen ödev", value: pending?.length ?? null },

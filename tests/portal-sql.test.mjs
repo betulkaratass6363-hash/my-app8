@@ -194,4 +194,28 @@ test("Yerel PostgreSQL kurulum, rol kuralları, kayıt, ödev ve teslim", async 
   assert.equal((await rows("select * from auth.users")).length, 5);
   assert.equal((await rows("select * from pg_policies where policyname like 'portal_dosya_%'")).length, 2);
   assert.equal((await rows("select * from pg_trigger where tgname = 'portal_ders_duzenleme_kontrolu'")).length, 1);
+
+  await t.test("Örnek dersler öğretmene ait kalır ve tekrar eklenmez", async () => {
+    const seedMigration = await readFile(new URL("../supabase/ornek-dersler.sql", import.meta.url), "utf8");
+    await exec(seedMigration);
+    await exec(`update kullanicilar set rol='ogretmen' where id='${teacher}'`);
+    await as(null);
+    await deny("select public.ornek_dersleri_hazirla()");
+    await as(student);
+    await deny("select public.ornek_dersleri_hazirla()");
+
+    await as(teacher);
+    const runSeed = async () => (await rows("select public.ornek_dersleri_hazirla() as result"))[0].result;
+    assert.deepEqual(await runSeed(), { ders: 3, hafta: 15, odev: 6 });
+    assert.equal((await rows(`select id from dersler where ogretmen_id = '${teacher}'`)).length, 3);
+    await exec("update ders_haftalari set baslik = 'Öğretmenin düzenlediği konu' where hafta_no=1");
+    assert.deepEqual(await runSeed(), { ders: 0, hafta: 0, odev: 0 });
+    assert.equal((await rows("select id from ders_haftalari where baslik = 'Öğretmenin düzenlediği konu'")).length, 3);
+
+    await as(student);
+    assert.equal((await rows("select id from dersler")).length, 3);
+    assert.deepEqual(await rows("select * from kayitlar"), []);
+    assert.deepEqual(await rows("select * from ders_haftalari"), []);
+    assert.deepEqual(await rows("select * from teslimler"), []);
+  });
 });

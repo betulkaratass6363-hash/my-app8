@@ -4,6 +4,12 @@ WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js, Supabase Auth, P
 
 [GitHub deposu](https://github.com/betulkaratass6363-hash/my-app8) · [Canlı uygulama](https://my-app8-eosin.vercel.app)
 
+## Örnek kampüs
+
+[Örnek kampüsü](https://my-app8-eosin.vercel.app/ornek) hesap açmadan inceleyebilirsin. Üç rolün ekranları, altı ders, otuz haftalık konu, örnek ödev teslimleri, puan grafikleri ve indirilebilir PDF burada ayrı bir sunum alanında yer alır. Yeni öğrenci ilk oturumunda kayıtlı dersi veya teslimi yoksa kendi panelinde başlangıç rehberini görür.
+
+Gerçek kataloğa örnek ders eklemek için haftalık içerik güncellemesinden sonra [supabase/ornek-dersler.sql](supabase/ornek-dersler.sql) dosyasını SQL Editor’da çalıştır. **Öğretmen paneli → Örnek dersleri ekle** düğmesi o öğretmen adına üç ders, 15 hafta ve altı ödev oluşturur. Yeniden çalıştırıldığında mevcut haftalar ve ödevler korunur. Gerçek kullanıcılara kayıt, teslim veya puan eklenmez.
+
 ## Mevcut kurulumda yetki güncellemesi
 
 Önceden kurulmuş bir Supabase projesinde [supabase/yetki-guncellemesi.sql](supabase/yetki-guncellemesi.sql) dosyasını **SQL Editor** üzerinden çalıştır. Bu güncelleme mevcut kayıtları korur. Yeni kurulum SQL’i bu kuralları zaten içerir.

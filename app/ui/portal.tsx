@@ -18,6 +18,7 @@ export function Portal({ profile, title, intro, children }: {
           <nav aria-label="Portal menüsü">
             <Link href={panel.href}>{panel.label}</Link>
             <Link href="/dersler">Dersler</Link>
+            <Link href="/ornek">Örnek kampüs</Link>
             <Link href="/profil">Profilim</Link>
             <form action={signOut}><button className="portal-text-button">Çıkış yap</button></form>
           </nav>

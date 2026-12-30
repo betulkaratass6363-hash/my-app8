@@ -30,6 +30,22 @@ function failed(path: string): never {
   notice(path, "İşlem tamamlanamadı. Bilgileri ve erişim yetkini kontrol et.", true);
 }
 
+export async function prepareSampleCourses() {
+  const { db, profile } = await requirePortalSession();
+  const path = "/ogretmen";
+  if (profile.rol !== "ogretmen") failed(path);
+  const { data, error } = await db.rpc("ornek_dersleri_hazirla");
+  if (error?.code === "PGRST202" || error?.code === "42P01") {
+    notice(path, "Örnek dersler için haftalık içerik ve örnek ders SQL güncellemeleri gerekiyor.", true);
+  }
+  if (error) failed(path);
+  const result = data as { ders: number; hafta: number; odev: number };
+  if (result.ders + result.hafta + result.odev === 0) {
+    notice(path, "Örnek derslerin zaten hazır.");
+  }
+  notice(path, `${result.ders} ders, ${result.hafta} hafta ve ${result.odev} ödev eklendi.`);
+}
+
 export async function saveCourse(courseId: string | null, dashboard: boolean, form: FormData) {
   const { db, user, profile } = await requirePortalSession();
   const newCoursePath = dashboard ? rolePanels[profile.rol].href : "/dersler";

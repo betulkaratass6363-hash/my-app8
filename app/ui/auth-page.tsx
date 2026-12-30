@@ -42,6 +42,7 @@ export async function AuthPage({ register, searchParams }: { register?: boolean;
             {register ? "Hesabın var mı? Oturum aç" : "Hesabın yok mu? Öğrenci hesabı aç"}
           </Link>
         )}
+        <Link className="portal-link" href="/ornek">Hesapsız örnek kampüsü gez →</Link>
       </div>
     </main>
   );
