@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { CourseCard } from "@/app/ui/course-workspace";
 import { CourseForm } from "@/app/ui/course-form";
 import { Notice, Portal, type PageQuery } from "@/app/ui/portal";
 import { fullName, getPortalSession, type Course, type Profile } from "@/lib/portal";
@@ -47,11 +48,8 @@ export default async function Dersler({ searchParams }: { searchParams: PageQuer
       )}
       <ul className="portal-grid">
         {courses.data?.map((course) => (
-          <li className="portal-card" key={course.id}>
-            <h2><Link className="portal-link" href={`/dersler/${course.id}`}>{course.ad} →</Link></h2>
-            <p className="portal-meta">{teacherNames.get(course.ogretmen_id) ?? "Öğretmen bilgisi alınamadı"}</p>
-            {course.aciklama && <p className="portal-copy">{course.aciklama}</p>}
-          </li>
+          <CourseCard key={course.id} href={`/dersler/${course.id}`} title={course.ad} heading="h2"
+            instructor={teacherNames.get(course.ogretmen_id)} description={course.aciklama} />
         ))}
       </ul>
       {profile.rol !== "ogrenci" && (

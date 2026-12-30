@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { CourseCard } from "@/app/ui/course-workspace";
 import { DashboardBars, DashboardMetrics } from "@/app/ui/dashboard";
 import { summarizeScores } from "@/lib/dashboard";
 import { demoAdministrator, demoCourses, demoRoleCounts, demoStudent, demoTeacher } from "@/lib/demo-data";
@@ -81,6 +82,15 @@ export default async function DemoPage({ searchParams }: {
           ))}
         </nav>
         <DashboardMetrics metrics={metrics} />
+        <section id="ornek-dersler" className="portal-section" aria-labelledby="demo-courses-heading">
+          <h2 id="demo-courses-heading">{active === "ogrenci" ? "Kayıtlı örnek dersler" : "Örnek dersler"}</h2>
+          <ul className="portal-grid">
+            {courses.map((course) => (
+              <CourseCard key={course.code} href={`/ornek/${course.slug}?rol=${active}`} title={course.name}
+                instructor={course.teacher} code={course.code} />
+            ))}
+          </ul>
+        </section>
         <div className="portal-dashboard-grid">
           {active === "ogrenci" ? (
             <>
@@ -114,48 +124,7 @@ export default async function DemoPage({ searchParams }: {
             </>
           )}
         </div>
-        <section className="portal-card" aria-labelledby="demo-courses-heading">
-          <h2 id="demo-courses-heading">{active === "ogrenci" ? "Kayıtlı örnek dersler" : "Örnek dersler"}</h2>
-          <div className="weekly-timeline">
-            {courses.map((course, index) => (
-              <details className="weekly-item demo-course" key={course.code} open={index === 0 ? true : undefined}>
-                <summary>
-                  <span className="weekly-number">{course.code}</span>
-                  <span className="weekly-title">{course.name}</span>
-                  <span className="weekly-count">{course.teacher} · {course.weeks.length} hafta</span>
-                </summary>
-                <div className="weekly-content demo-course-details">
-                  <div>
-                    <h3>Haftalık ders planı</h3>
-                    <ol className="demo-weeks">{course.weeks.map((topic) => <li key={topic}>{topic}</li>)}</ol>
-                    {course.code === "WEB 203" && (
-                      <a className="portal-link" href="/ornek/veri-modeli.pdf" download>ER diyagramları slaydını indir (PDF)</a>
-                    )}
-                  </div>
-                  <div>
-                    <h3>Ödevler ve teslimler</h3>
-                    <ul className="portal-list">
-                      {course.assignments.map((task) => {
-                        const student = task.submissions.find((item) => item.student === demoStudent);
-                        return (
-                          <li key={task.id}>
-                            <h4>{task.title}</h4>
-                            <p className="portal-meta">{task.due} · {active === "ogrenci"
-                              ? (student ? (student.score === null ? "Puan bekleniyor" : `${student.score}/100`) : "Teslim bekleniyor")
-                              : `${task.submissions.length} teslim`}</p>
-                            {active !== "ogrenci" && task.submissions[0] && (
-                              <p className="portal-meta">Örnek teslim · {task.submissions[0].student}</p>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
+
       </main>
     </div>
   );

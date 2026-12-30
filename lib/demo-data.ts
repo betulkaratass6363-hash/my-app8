@@ -1,3 +1,5 @@
+import { demoSyllabi } from "./demo-syllabi.ts";
+
 const students = [
   "Deniz Yılmaz", "İpek Çelik", "Bora Arı", "Melis Akın", "Emre Şahin",
   "Duru Öz", "Nehir Yalçın", "Efe Kurt", "Sude Kaya", "Yaren Koç",
@@ -12,35 +14,29 @@ export const demoTeacher = demoTeachers[0];
 const catalog = [
   {
     code: "WEB 203", name: "Veritabanı Yönetim Sistemleri", teacher: demoTeacher,
-    weeks: ["Veri modeli ve anahtarlar", "ER diyagramları", "SQL ile sorgulama", "Normalizasyon", "Satır düzeyinde güvenlik"],
     tasks: ["Kütüphane veri modeli", "SQL sorgu portföyü"],
   },
   {
     code: "WEB 201", name: "Web Programlama", teacher: demoTeachers[1],
-    weeks: ["Web mimarisi", "HTML ve erişilebilirlik", "Duyarlı arayüzler", "Formlar ve doğrulama", "Yayımlama"],
     tasks: ["Duyarlı ders sitesi", "Erişilebilir form"],
   },
   {
     code: "YAZ 202", name: "Yazılım Mühendisliği", teacher: demoTeacher,
-    weeks: ["Gereksinim analizi", "Kullanıcı hikâyeleri", "Sürüm kontrolü", "Otomatik test", "Sürüm planı"],
     tasks: ["Gereksinim dosyası", "Test planı"],
   },
   {
     code: "WEB 210", name: "Web Erişilebilirliği", teacher: demoTeacher,
-    weeks: ["Semantik HTML", "Klavye ile gezinme", "Renk karşıtlığı", "Form hata mesajları", "Erişilebilirlik denetimi"],
     tasks: ["Klavye erişimi denetimi", "Form iyileştirmesi"],
   },
   {
     code: "BIL 205", name: "Veri Yapıları", teacher: demoTeachers[2],
-    weeks: ["Listeler ve diziler", "Yığınlar ve kuyruklar", "Arama algoritmaları", "Ağaçlar", "Graf dolaşımı"],
     tasks: ["Kuyruk uygulaması", "Arama karşılaştırması"],
   },
   {
     code: "WEB 208", name: "Arayüz Tasarımı", teacher: demoTeachers[1],
-    weeks: ["Bilgi mimarisi", "Tipografi ve renk", "Arayüz bileşenleri", "Prototipleme", "Kullanılabilirlik testi"],
     tasks: ["Mobil arayüz taslağı", "Prototip sunumu"],
   },
-];
+] as const;
 
 export const demoCourses = catalog.map((course, courseIndex) => {
   const roster = students.filter((_, index) => index === 0 ? courseIndex < 3 : (index + courseIndex) % 4 !== 0);
@@ -54,7 +50,11 @@ export const demoCourses = catalog.map((course, courseIndex) => {
         score: taskIndex === 1 || index % 5 === 4 ? null : 70 + (index * 7 + courseIndex * 5) % 31,
       })),
   }));
-  return { ...course, roster, assignments };
+  return {
+    ...course, roster, assignments,
+    slug: course.code.toLowerCase().replace(" ", "-"),
+    weeks: demoSyllabi[course.code].map(([title, activity]) => ({ title, activity })),
+  };
 });
 
 export const demoRoleCounts = [

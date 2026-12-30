@@ -6,7 +6,7 @@ import { formatDate, fullName, roleLabels, rolePanels, type Profile, type Submis
 export type PageQuery = Promise<{ mesaj?: string; hata?: string }>;
 
 export function Portal({ profile, title, intro, children }: {
-  profile: Profile; title: string; intro?: string; children: ReactNode;
+  profile: Profile; title?: string; intro?: string; children: ReactNode;
 }) {
   const panel = rolePanels[profile.rol];
 
@@ -25,11 +25,11 @@ export function Portal({ profile, title, intro, children }: {
         </div>
       </header>
       <main className="portal-wrap portal-main">
-        <div className="portal-heading">
+        {title && <div className="portal-heading">
           <p className="portal-kicker">{roleLabels[profile.rol]} · {fullName(profile)}</p>
           <h1>{title}</h1>
           {intro && <p>{intro}</p>}
-        </div>
+        </div>}
         {children}
       </main>
     </div>

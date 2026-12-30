@@ -1,0 +1,138 @@
+export type PracticeQuestion = {
+  prompt: string;
+  choices: string[];
+  correct: number;
+  explanation: string;
+};
+
+export const demoSyllabi = {
+  "WEB 203": [
+    ["Veri modeli ve anahtarlar", "Kitap ve üye kayıtları için birincil anahtarları seç. İki tabloda aynı kimlik değerinin kullanılmasının neden sorun olmadığını açıkla."],
+    ["ER diyagramları", "Kütüphanede üye, kitap ve ödünç alma varlıklarını çiz. İlişkileri bire çok ve çoka çok olarak sınıflandır."],
+    ["SQL ile sorgulama", "Kütüphanedeki kitapları yazar ve yayın yılına göre filtrele. WHERE ve ORDER BY ile sonucu sırala."],
+    ["Tabloları birleştirme", "Henüz kitap almamış üyeleri de içeren bir liste oluştur. INNER JOIN ve LEFT JOIN sonuçlarını karşılaştır."],
+    ["Toplulaştırma", "Üye başına ödünç alınan kitap sayısını hesapla. Grupları HAVING ile filtrele."],
+    ["Normalizasyon", "Tekrarlı yazar ve yayınevi bilgilerini ayrı tablolara taşı. Verinin bir yerde güncellenmesini sağla."],
+    ["Ara uygulama", "İade edilmemiş kitapları ve gecikme günlerini raporlayan üç sorgu yaz."],
+    ["İşlemler ve tutarlılık", "Bir kitabın stok durumu ile ödünç kaydını aynı işlemde güncelle. Hata olduğunda geri almayı dene."],
+    ["İndeksler ve sorgu planı", "Sık kullanılan bir filtre için indeks oluştur. EXPLAIN ile sorgu planındaki değişimi incele."],
+    ["Görünümler", "Kullanıcılara açık kitap listesini bir görünüm olarak tanımla. İç kullanıma ait alanları dışarıda bırak."],
+    ["Veritabanı fonksiyonları", "Geciken kitapları bulan bir fonksiyon yaz. Geçersiz girdileri nasıl ele aldığını göster."],
+    ["Satır düzeyinde güvenlik", "Öğrencinin kendi kaydını okuyabildiğini iki farklı oturumla kontrol et."],
+    ["Yedekleme ve taşıma", "Bir test veritabanını dışa aktar. Ayrı bir ortamda geri yükleyip satır sayılarını doğrula."],
+    ["Dönem projesi sunumu", "Şemanı, örnek sorgularını ve erişim kurallarını kütüphane senaryosu üzerinden sun."],
+  ],
+  "WEB 201": [
+    ["Web mimarisi", "Bir web isteğinin tarayıcıdan sunucuya ve yanıtın geri dönüşünü geliştirici araçlarında izle."],
+    ["HTML ve erişilebilirlik", "Bir makale sayfasında başlık sırasını, semantik bölgeleri ve görsel açıklamalarını oluştur."],
+    ["CSS yerleşim", "Bir kart listesini CSS Grid ile yerleştir. Kart içindeki düğmeleri Flexbox ile hizala."],
+    ["Duyarlı arayüzler", "320, 768 ve 1440 pikselde geçerli bir yerleşim tasarla ve yatay taşmayı kontrol et."],
+    ["JavaScript ve DOM", "Bir listedeki öğeleri istemcide filtrele ve sonuç kalmadığında bir durum mesajı göster."],
+    ["Formlar ve doğrulama", "Boş alan ve yanlış e-posta için doğrudan ilgili alanın yanında açıklayıcı hata göster."],
+    ["Ara uygulama", "Duyarlı bir ders sitesi hazırla ve ana akışları klavyeyle dene."],
+    ["HTTP ve JSON API", "JSON döndüren bir uç noktaya istek gönder. Başarılı ve hatalı yanıt durumlarını incele."],
+    ["Eşzamansız veri akışı", "Bir liste yüklenirken, boşken ve istek hata verdiğinde farklı durumlar göster."],
+    ["Oturum ve çerezler", "Oturum açma akışını kaydet. Tarayıcıda hangi çerezlerin gönderildiğini incele."],
+    ["Uygulama bileşenleri", "Tekrar eden kart yerleşimini ortak bir bileşene taşı ve veriyi özellik olarak al."],
+    ["Performans ölçümü", "Görsel boyutlarını düzenle ve tarayıcı ağ panelinde yükleme sürelerini karşılaştır."],
+    ["Yayımlama", "Üretim derlemesini çalıştır ve ortam değişkenlerinin doğru yerde tanımlandığını kontrol et."],
+    ["Dönem projesi sunumu", "Siteyi mobil ve geniş ekranda göster. Başarılı, boş ve hata durumlarını sırayla aç."],
+  ],
+  "YAZ 202": [
+    ["Gereksinim analizi", "Bir ders portalı için işlevsel gereksinimleri ve performans hedeflerini ayrı ayrı kaydet."],
+    ["Kullanıcı hikâyeleri", "Öğrenci ve öğretmen için üçer hikâye yaz. Her birine doğrulanabilir kabul ölçütü ekle."],
+    ["Alan modeli", "Ders, kayıt, ödev ve teslim kavramlarının ilişkilerini modelle."],
+    ["Sürüm kontrolü", "Bir değişikliği dalda hazırla, açıklayıcı bir commit oluştur ve farkları gözden geçir."],
+    ["Mimari ve sorumluluklar", "Oturum, veritabanı erişimi ve arayüz sorumluluklarını bir bileşen diyagramına yerleştir."],
+    ["Kod incelemesi", "Bir değişiklikte hatalı boş değer kullanımını bul. İnceleme yorumuna örnek girdi ekle."],
+    ["Ara uygulama", "Bir hikâyeyi tasarımdan kabul testine kadar küçük bir sürümde tamamla."],
+    ["Otomatik test", "Teslim puanı hesaplayan işlev için sıfır, üst sınır ve boş değer durumlarını test et."],
+    ["Entegrasyon testleri", "Bir kayıt işlemini geçici test veritabanında çalıştır. Başarısız kaydın etkilerini denetle."],
+    ["Sürekli entegrasyon", "Test ve derleme adımlarını değişiklik başına çalışan bir iş akışında sırala."],
+    ["Hata yönetimi", "Bir hata raporuna yeniden üretim adımlarını, beklenen ve gözlenen sonucu yaz."],
+    ["Bakım ve teknik borç", "Karmaşık bir bileşeni önce gözlemlenebilir davranışlarla kapsa, ardından düzenle."],
+    ["Sürüm planı", "Sürüm tamamlanma ölçütlerini, deneme akışını ve önceki sürüme dönme adımlarını belirle."],
+    ["Dönem projesi sunumu", "Bir gereksinimi kaynak değişikliği, otomatik test ve uygulama ekranıyla ilişkilendir."],
+  ],
+  "WEB 210": [
+    ["Semantik HTML", "Bir sayfada nav, main ve başlıkların ekran okuyucuda oluşturduğu bölgeleri incele."],
+    ["Klavye ile gezinme", "Fare kullanmadan menüyü ve formu tamamla. Odak sırasını ve görünürlüğünü kaydet."],
+    ["Renk karşıtlığı", "Küçük yazıların arka planla karşıtlığını ölç ve yetersiz örnekleri düzelt."],
+    ["Form hata mesajları", "Bir alanın açıklamasını ve hata mesajını girişle ilişkilendir. Hatalı gönderimi klavyeyle dene."],
+    ["Görsel alternatifleri", "Bilgi taşıyan fotoğrafla dekoratif görsel için uygun alternatif metin kararlarını ver."],
+    ["Dinamik durum bildirimleri", "Bir dosya yükleme işleminde tamamlanma ve hata durumlarını duyur."],
+    ["Ara uygulama", "Bir kayıt sayfasında semantik HTML, klavye ve karşıtlık kontrollerini birlikte yap."],
+    ["Diyaloglar ve odak", "Diyalog açılışı, kapanışı ve açan düğmeye geri dönen odağı dene."],
+    ["Tablolar ve veri görselleri", "Haftalık bir sonuç tablosuna başlık ekle. Bir grafiği metinle özetle."],
+    ["Medya ve altyazılar", "Kısa bir ders videosu için konuşma ve anlamlı sesleri içeren altyazı yaz."],
+    ["Hareket tercihleri", "Hareket azaltma ayarı açıkken arayüzdeki geçişleri ve animasyonları kontrol et."],
+    ["Yakınlaştırma ve yeniden akış", "Sayfayı yüzde 200 büyüt. İçerik ve düğmelerin kullanılabilir kaldığını kontrol et."],
+    ["Erişilebilirlik denetimi", "Otomatik araç sonuçlarını klavye ve ekran okuyucu gözlemleriyle birleştir."],
+    ["Dönem projesi sunumu", "Tespit ettiğin engelleri, düzeltmeleri ve yeniden test sonuçlarını sun."],
+  ],
+  "BIL 205": [
+    ["Listeler ve diziler", "Bir dizideki elemanlara indeksle ulaş. Başa ekleme maliyetini sona eklemeyle kıyasla."],
+    ["Bağlı listeler", "Tek yönlü listede başa eleman ekle ve aradaki bir elemanı bağlantıları koruyarak çıkar."],
+    ["Yığınlar ve kuyruklar", "Geri alma ve yazıcı sırası örneklerini LIFO ve FIFO kurallarıyla modelle."],
+    ["Karma tablolar", "Basit bir anahtar eşleme tablosunda iki anahtarın aynı kovaya gelmesini ele al."],
+    ["Arama algoritmaları", "Sıralı veride doğrusal arama ile ikili aramanın karşılaştırma sayılarını ölç."],
+    ["Sıralama algoritmaları", "Ekleme sıralaması ve birleştirme sıralamasını küçük ve büyük listelerde karşılaştır."],
+    ["Ara uygulama", "Farklı erişim ve ekleme gereksinimleri olan bir uygulama için veri yapısı seç."],
+    ["Ağaçlar", "Bir ağacın düğümlerini öncel, sıralı ve sonral dolaşım ile listele."],
+    ["İkili arama ağaçları", "Bir arama ağacına yeni düğüm ekle. Dengeli ve tek tarafa yığılmış ağaçları karşılaştır."],
+    ["Öncelik kuyrukları", "Önceliği yüksek istekleri önce alan bir kuyruk oluştur. Eşit öncelikleri belirgin biçimde sırala."],
+    ["Graf gösterimleri", "Bir kampüs haritasını komşuluk listesi ve matrisi olarak ifade et."],
+    ["Graf dolaşımı", "Genişlik öncelikli dolaşımla eşit ağırlıklı yollarda en az adımlı rotayı bul."],
+    ["Zaman ve bellek analizi", "Girdi boyutunu artırırken çalışma süresini ve kullanılan ek belleği birlikte ölç."],
+    ["Dönem projesi sunumu", "Bir veri yapısının seçimini ölçümler ve alternatif örnekler üzerinden savun."],
+  ],
+  "WEB 208": [
+    ["Bilgi mimarisi", "Bir ders portalında ders, hafta ve materyal ilişkisini gezinme haritasıyla göster."],
+    ["Kullanıcı akışları", "Bir öğrencinin derse kaydolup slayt indirme adımlarını çıkar ve gereksiz adımları kaldır."],
+    ["Izgara ve boşluk", "Kartları ve içerik sütunlarını ortak bir aralık ölçeğiyle hizala."],
+    ["Tipografi ve renk", "Başlık, gövde ve durum metinleri için okunabilir bir tipografi ve renk sistemi belirle."],
+    ["Arayüz bileşenleri", "Bir düğmenin varsayılan, odak, bekleme ve devre dışı durumlarını hazırla."],
+    ["Mobil yerleşim", "Hafta menüsünü küçük ekranda tek elle erişilebilir hâle getir."],
+    ["Ara uygulama", "Ders içi gezinme için bir mobil ve masaüstü yerleşimi karşılaştırmalı sun."],
+    ["Prototipleme", "Bir dersten bir haftaya, oradan materyale geçilebilen tıklanabilir prototip oluştur."],
+    ["İçerik ve mikro metin", "Hata ve boş durumlarda kullanıcının atabileceği sonraki adımı tek cümleyle yaz."],
+    ["Tasarım sistemi", "Ortak renk, aralık ve bileşen kurallarını örnek ekranlarda uygula."],
+    ["Geçiş ve geri bildirim", "Dosya yükleme işlemini bekleme, başarı ve hata durumlarıyla göster."],
+    ["Kullanılabilirlik testi", "Üç kullanıcıya aynı görevi ver. Tamamlama süresini ve takıldıkları adımları kaydet."],
+    ["Bulgularla iyileştirme", "Testte en sık görülmüş sorunu düzelt ve aynı görevle tekrar ölç."],
+    ["Dönem projesi sunumu", "İlk taslağı, test bulgularını ve yayımlanan prototipi sırayla göster."],
+  ],
+} satisfies Record<string, [string, string][]>;
+
+export const demoPractice: Record<string, Record<number, PracticeQuestion[]>> = {
+  "WEB 203": {
+    1: [
+      { prompt: "Birincil anahtarın amacı nedir?", choices: ["Satırı benzersiz tanımlamak", "Her satırı ada göre sıralamak", "İlişkili tabloyu silmek"], correct: 0, explanation: "Birincil anahtar boş olamaz ve bir tablodaki her satırı benzersiz tanımlar." },
+      { prompt: "Bir ödünç kaydını üyeye bağlamak için hangi alan kullanılır?", choices: ["Üyenin görünen adı", "Üyenin anahtarına işaret eden üye kimliği", "Kitabın yayın yılı"], correct: 1, explanation: "Yabancı anahtar üye tablosundaki benzersiz kimliğe referans verir." },
+    ],
+    2: [
+      { prompt: "Bir üye birden çok ödünç kaydı açabiliyor. Üye ile ödünç kaydı arasındaki ilişki nedir?", choices: ["Bire bir", "Çoka çok", "Bire çok"], correct: 2, explanation: "Her ödünç kaydı bir üyeye bağlıdır. Bir üyeye birden çok ödünç kaydı bağlanabilir." },
+      { prompt: "Kitap ve yazar arasında çoka çok ilişkiyi nasıl kurarsın?", choices: ["Kitap ve yazar kimliklerini tutan ara tabloyla", "Yazarları kitap başlığına ekleyerek", "Yalnızca bir yazarı seçerek"], correct: 0, explanation: "Ara tablodaki her satır bir kitap-yazar eşlemesini temsil eder." },
+    ],
+  },
+  "WEB 201": { 1: [
+    { prompt: "HTTP yanıtını hangi taraf üretir?", choices: ["DNS önbelleği", "İsteği karşılayan sunucu", "Tarayıcı adres çubuğu"], correct: 1, explanation: "Tarayıcı isteği gönderir ve sunucu bir durum kodu ile içeriği yanıt olarak döndürür." },
+    { prompt: "Bir sayfanın bulunamadığını hangi durum kodu bildirir?", choices: ["200", "302", "404"], correct: 2, explanation: "404, istenen kaynağın verilen adreste bulunamadığını bildirir." },
+  ] },
+  "YAZ 202": { 1: [
+    { prompt: "Aşağıdakilerden hangisi işlevsel gereksinimdir?", choices: ["Öğrenci ödev teslim edebilir", "Sayfa 2 saniye içinde yüklenir", "Uygulama ayda %99,9 erişilebilir kalır"], correct: 0, explanation: "Ödev teslimi sistemin yaptığı bir işlevdir. Süre ve erişilebilirlik oranı kalite hedefidir." },
+    { prompt: "Hangi kabul ölçütü doğrudan doğrulanabilir?", choices: ["Panel iyi görünür", "Hatalı şifrede giriş ekranı hata mesajı gösterir", "Portal modern olur"], correct: 1, explanation: "Hatalı şifreyi girip hata mesajının ekrana geldiğini gözlemleyebilirsin." },
+  ] },
+  "WEB 210": { 1: [
+    { prompt: "Sayfanın ana içeriği için hangi HTML öğesi uygundur?", choices: ["footer", "aside", "main"], correct: 2, explanation: "main, sayfanın birincil içeriğini yardımcı teknolojilere bildirir." },
+    { prompt: "Form alanı için görünür metni hangi öğeyle bağlarsın?", choices: ["label", "span", "section"], correct: 0, explanation: "label öğesinin for değeri alanın id değeriyle eşleşebilir." },
+  ] },
+  "BIL 205": { 1: [
+    { prompt: "Bir dizide indeks ile erişimin zaman karmaşıklığı nedir?", choices: ["O(n)", "O(1)", "O(n²)"], correct: 1, explanation: "İndeksin adresi doğrudan hesaplanabildiği için erişim sabit zamanlıdır." },
+    { prompt: "Dolu bir dizinin başına eleman eklerken neden daha çok iş yapılabilir?", choices: ["İndeksler metne dönüştürülür", "Dizi alfabetik sıraya girer", "Mevcut elemanlar kaydırılır"], correct: 2, explanation: "Başa yer açmak için var olan elemanların konumu değişir." },
+  ] },
+  "WEB 208": { 1: [
+    { prompt: "Haftalık PDF'leri bulmayı en çok hangi düzen kolaylaştırır?", choices: ["Ders → Hafta → Materyal", "Ana sayfada tek uzun dosya listesi", "Dosya adında yalnızca sıra numarası"], correct: 0, explanation: "Kullanıcı önce dersi, sonra ilgili haftayı seçerek aradığı dosyaya ulaşır." },
+    { prompt: "Bir gezinme etiketini seçerken hangi ölçüt doğrudan test edilebilir?", choices: ["Ekibin etiketi beğenmesi", "Kullanıcıların etiketi görünce ilgili içeriği bulabilmesi", "Etiketin iki kelime olması"], correct: 1, explanation: "Bir görev verip katılımcıların doğru bölümü açıp açamadığını gözlemleyebilirsin." },
+  ] },
+};

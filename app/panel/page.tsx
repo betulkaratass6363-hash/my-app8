@@ -85,7 +85,7 @@ export default async function Panel({ searchParams }: { searchParams: PageQuery 
           <ul className="portal-list">
             {pending?.slice(0, 5).map((assignment) => (
               <li key={assignment.id}>
-                <h3><Link className="portal-link" href={`/dersler/${assignment.ders_id}#odev-${assignment.id}`}>{assignment.baslik}</Link></h3>
+                <h3><Link className="portal-link" href={`/dersler/${assignment.ders_id}?bolum=odevler#odev-${assignment.id}`}>{assignment.baslik}</Link></h3>
                 <p className="portal-meta">{enrolledCourses.get(assignment.ders_id)} · {formatDate(assignment.son_teslim)}</p>
               </li>
             ))}
@@ -118,7 +118,7 @@ export default async function Panel({ searchParams }: { searchParams: PageQuery 
           {submissions.data?.map((submission) => (
             <li key={submission.id}>
               <h3>{submission.odevler
-                ? <Link className="portal-link" href={`/dersler/${submission.odevler.ders_id}`}>{submission.odevler.baslik}</Link>
+                ? <Link className="portal-link" href={`/dersler/${submission.odevler.ders_id}?bolum=odevler#odev-${submission.odev_id}`}>{submission.odevler.baslik}</Link>
                 : "Ödev teslimi"}</h3>
               <SubmissionDetails submission={submission} />
             </li>

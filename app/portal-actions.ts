@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { courseHref, parseCourseWeek } from "@/lib/course-workspace";
 import { requirePortalSession, roleLabels, rolePanels, type Role } from "@/lib/portal";
 
 const bucket = "ders-teslimleri";
@@ -21,9 +22,11 @@ function coursePath(courseId: string) {
 }
 
 function notice(path: string, message: string, error = false, anchor = ""): never {
-  const query = new URLSearchParams({ mesaj: message });
+  const [pathname, search] = path.split("?");
+  const query = new URLSearchParams(search);
+  query.set("mesaj", message);
   if (error) query.set("hata", "1");
-  redirect(`${path}?${query}${anchor}`);
+  redirect(`${pathname}?${query}${anchor}`);
 }
 
 function failed(path: string): never {
@@ -65,11 +68,11 @@ export async function saveCourse(courseId: string | null, dashboard: boolean, fo
     });
   const { data, error } = await request.select("id").single();
   if (error) failed(path);
-  notice(`/dersler/${data.id}`, courseId ? "Ders güncellendi." : "Ders oluşturuldu.");
+  notice(courseHref(`/dersler/${data.id}`, { section: courseId ? "yonet" : undefined }), courseId ? "Ders güncellendi." : "Ders oluşturuldu.");
 }
 
 export async function assignTeacher(courseId: string, form: FormData) {
-  const path = coursePath(courseId);
+  const path = courseHref(coursePath(courseId), { section: "yonet" });
   const { db, profile } = await requirePortalSession();
   if (profile.rol !== "yonetici") failed(path);
 
@@ -82,20 +85,20 @@ export async function assignTeacher(courseId: string, form: FormData) {
 }
 
 export async function saveCourseWeek(courseId: string, weekId: string | null, form: FormData) {
-  const path = coursePath(courseId);
+  const week = parseCourseWeek(text(form, "hafta_no"));
+  const path = courseHref(coursePath(courseId), { week });
   const anchor = "#haftalik-plan";
   const { db, profile } = await requirePortalSession();
   if (profile.rol !== "ogretmen" || (weekId !== null && !numericId(weekId))) failed(path);
 
-  const week = text(form, "hafta_no");
   const baslik = text(form, "baslik");
   const aciklama = text(form, "aciklama");
-  if (!/^(?:[1-9]|[1-4]\d|5[0-2])$/.test(week) || !baslik ||
+  if (!week || !baslik ||
       baslik.length > 120 || aciklama.length > 4000) {
     notice(path, "1 ile 52 arasında bir hafta numarası ve konu başlığı gir.", true, anchor);
   }
 
-  const values = { hafta_no: Number(week), baslik, aciklama };
+  const values = { hafta_no: week, baslik, aciklama };
   const request = weekId
     ? db.from("ders_haftalari").update(values).eq("id", weekId).eq("ders_id", courseId)
     : db.from("ders_haftalari").insert({ ...values, ders_id: courseId });
@@ -106,8 +109,8 @@ export async function saveCourseWeek(courseId: string, weekId: string | null, fo
 }
 
 export async function addEnrollment(courseId: string, form: FormData) {
-  const path = coursePath(courseId);
   const { db, user, profile } = await requirePortalSession();
+  const path = courseHref(coursePath(courseId), { section: profile.rol === "yonetici" ? "yonet" : undefined });
   if (profile.rol === "ogretmen") failed(path);
   const ogrenciId = profile.rol === "yonetici" ? text(form, "ogrenci_id") : user.id;
   const { error } = await db.from("kayitlar").insert({ ders_id: courseId, ogrenci_id: ogrenciId });
@@ -117,7 +120,7 @@ export async function addEnrollment(courseId: string, form: FormData) {
 }
 
 export async function removeEnrollment(courseId: string, studentId: string) {
-  const path = coursePath(courseId);
+  const path = courseHref(coursePath(courseId), { section: "yonet" });
   const { db, profile } = await requirePortalSession();
   if (profile.rol !== "yonetici") failed(path);
   const { error } = await db.from("kayitlar").delete()
@@ -127,7 +130,7 @@ export async function removeEnrollment(courseId: string, studentId: string) {
 }
 
 export async function createAssignment(courseId: string, form: FormData) {
-  const path = coursePath(courseId);
+  const path = courseHref(coursePath(courseId), { section: "odevler" });
   const { db, profile } = await requirePortalSession();
   if (profile.rol !== "ogretmen") failed(path);
   const baslik = text(form, "baslik");
@@ -147,7 +150,7 @@ export async function createAssignment(courseId: string, form: FormData) {
 }
 
 export async function submitAssignment(courseId: string, assignmentId: string, form: FormData) {
-  const path = coursePath(courseId);
+  const path = courseHref(coursePath(courseId), { section: "odevler" });
   const { db, user, profile } = await requirePortalSession();
   if (profile.rol !== "ogrenci" || !numericId(assignmentId)) failed(path);
 
@@ -182,7 +185,7 @@ export async function submitAssignment(courseId: string, assignmentId: string, f
 }
 
 export async function gradeSubmission(courseId: string, submissionId: string, form: FormData) {
-  const path = coursePath(courseId);
+  const path = courseHref(coursePath(courseId), { section: "odevler" });
   const { db, profile } = await requirePortalSession();
   const value = text(form, "puan");
   if (profile.rol !== "ogretmen" || !numericId(submissionId)

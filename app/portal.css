@@ -308,12 +308,6 @@
   opacity: 0.65;
 }
 
-.weekly-plan {
-  scroll-margin-top: 1rem;
-}
-
-.weekly-heading,
-.weekly-item > summary,
 .weekly-file {
   display: flex;
   flex-wrap: wrap;
@@ -321,60 +315,6 @@
   align-items: center;
 }
 
-.weekly-heading {
-  justify-content: space-between;
-}
-
-.weekly-count {
-  color: var(--portal-muted);
-  font-size: 0.85rem;
-}
-
-.weekly-timeline {
-  display: grid;
-  gap: 8px;
-}
-
-.weekly-timeline:empty {
-  display: none;
-}
-
-.weekly-item {
-  border: 1px solid var(--portal-line);
-  border-radius: 10px;
-  background: #fafbf4;
-}
-
-.weekly-item > summary,
-.weekly-edit > summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 0.65rem 0.85rem;
-  min-height: 44px;
-}
-
-.weekly-item > summary::-webkit-details-marker,
-.weekly-edit > summary::-webkit-details-marker {
-  display: none;
-}
-
-.weekly-item > summary::after {
-  content: "＋";
-  color: var(--portal-action);
-  margin-inline-start: auto;
-}
-
-.weekly-item[open] > summary::after {
-  content: "−";
-}
-
-.weekly-item > summary:focus-visible,
-.weekly-edit > summary:focus-visible {
-  outline: 2px solid var(--portal-action);
-  outline-offset: 2px;
-}
-
-.weekly-number,
 .weekly-filetype {
   border-radius: 6px;
   padding: 3px 8px;
@@ -382,29 +322,6 @@
   color: #245344;
   font-size: 0.79rem;
   font-weight: 750;
-}
-
-.weekly-title {
-  font-weight: 720;
-  overflow-wrap: anywhere;
-  flex: 1 1 10rem;
-  min-width: 0;
-}
-
-.weekly-content {
-  display: grid;
-  gap: 12px;
-  padding: 0.85rem;
-  border-top: 1px solid var(--portal-line);
-}
-
-.weekly-item[open] .weekly-content {
-  animation: weekly-reveal 220ms ease-out both;
-}
-
-@keyframes weekly-reveal {
-  from { opacity: 0; transform: translateY(-3px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .weekly-files {
@@ -498,10 +415,7 @@
 .weekly-edit > summary {
   color: var(--portal-action);
   font-weight: 700;
-}
-
-.weekly-edit > form {
-  padding: 0 0.85rem 0.85rem;
+  cursor: pointer;
 }
 
 .dashboard-metrics {
@@ -609,8 +523,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-bar-fill,
-  .weekly-item[open] .weekly-content { animation: none; }
+  .dashboard-bar-fill { animation: none; }
 }
 
 .demo-intro {
@@ -668,7 +581,6 @@
   text-underline-offset: 4px;
 }
 
-.demo-course-details,
 .dashboard-welcome {
   display: grid;
   align-items: start;
@@ -676,13 +588,11 @@
   gap: 14px 24px;
 }
 
-.demo-weeks,
 .dashboard-welcome ol {
   margin: 8px 0 12px;
   padding-inline-start: 22px;
 }
 
-.demo-weeks li,
 .dashboard-welcome li {
   margin-bottom: 6px;
 }
