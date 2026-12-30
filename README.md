@@ -90,3 +90,5 @@ Yönetici, öğretmen ve öğrenci hesaplarıyla aynı ders üzerinden şu adım
 4. Yönetici dersin öğretmenini değiştirdiğinde eski öğretmen oturumunda öğrenci kayıtları ve teslimlere ulaşılamadığını kontrol et.
 
 Kayıt formu profil oluşturma hatası gösterirse Supabase **Auth Logs** bölümünde deneme saatindeki hata kodunu incele. Yeni kayıt izni ve e-posta sağlayıcısı **Authentication → Sign In / Providers** bölümünden yönetilir.
+
+Vercel ile Supabase Auth arasındaki bağlantıyı [bağlantı kontrolü](https://my-app8-eosin.vercel.app/giris/durum) üzerinden inceleyebilirsin. Bu kontrol hesap açmaz, anahtar veya kullanıcı bilgisi göstermez.
