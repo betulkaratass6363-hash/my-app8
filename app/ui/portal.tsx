@@ -42,9 +42,15 @@ export function Notice({ message, error = false }: { message?: string; error?: b
 }
 
 export function SubmissionDetails({ submission }: { submission: Submission }) {
+  const content = submission.icerik;
+  const link = /^https?:\/\/\S+$/i.test(content.trim()) ? URL.parse(content.trim()) : null;
   return (
     <>
-      <p className="portal-copy">{submission.icerik}</p>
+      <p className="portal-copy">
+        {link
+          ? <a className="portal-link" href={link.href} rel="noreferrer noopener" target="_blank">{content}</a>
+          : content}
+      </p>
       <p className="portal-meta">Teslim · {formatDate(submission.teslim_tarihi)} · {submission.puan === null ? "Puan bekleniyor" : `Puan ${submission.puan}/100`}</p>
       {submission.dosya_yolu && (
         <a className="portal-link" href={`/dosya/${submission.dosya_yolu}`}>Teslim dosyasını indir ↓</a>

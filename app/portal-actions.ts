@@ -20,10 +20,10 @@ function coursePath(courseId: string) {
   return `/dersler/${courseId}`;
 }
 
-function notice(path: string, message: string, error = false): never {
+function notice(path: string, message: string, error = false, anchor = ""): never {
   const query = new URLSearchParams({ mesaj: message });
   if (error) query.set("hata", "1");
-  redirect(`${path}?${query}`);
+  redirect(`${path}?${query}${anchor}`);
 }
 
 function failed(path: string): never {
@@ -63,6 +63,30 @@ export async function assignTeacher(courseId: string, form: FormData) {
   if (error?.code === "23503") notice(path, "Öğretmen rolündeki bir kullanıcıyı seç.", true);
   if (error) failed(path);
   notice(path, "Dersin öğretmeni güncellendi.");
+}
+
+export async function saveCourseWeek(courseId: string, weekId: string | null, form: FormData) {
+  const path = coursePath(courseId);
+  const anchor = "#haftalik-plan";
+  const { db, profile } = await requirePortalSession();
+  if (profile.rol !== "ogretmen" || (weekId !== null && !numericId(weekId))) failed(path);
+
+  const week = text(form, "hafta_no");
+  const baslik = text(form, "baslik");
+  const aciklama = text(form, "aciklama");
+  if (!/^(?:[1-9]|[1-4]\d|5[0-2])$/.test(week) || !baslik ||
+      baslik.length > 120 || aciklama.length > 4000) {
+    notice(path, "1 ile 52 arasında bir hafta numarası ve konu başlığı gir.", true, anchor);
+  }
+
+  const values = { hafta_no: Number(week), baslik, aciklama };
+  const request = weekId
+    ? db.from("ders_haftalari").update(values).eq("id", weekId).eq("ders_id", courseId)
+    : db.from("ders_haftalari").insert({ ...values, ders_id: courseId });
+  const { error } = await request.select("id").single();
+  if (error?.code === "23505") notice(path, "Bu hafta ders planında zaten var.", true, anchor);
+  if (error) notice(path, "Hafta kaydedilemedi. Ders yetkini ve kurulumunu kontrol et.", true, anchor);
+  notice(path, weekId ? "Haftanın konusu güncellendi." : "Hafta ders planına eklendi.", false, anchor);
 }
 
 export async function addEnrollment(courseId: string, form: FormData) {

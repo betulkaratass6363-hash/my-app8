@@ -5,6 +5,7 @@ import {
   addEnrollment, createAssignment, gradeSubmission, removeEnrollment, submitAssignment,
 } from "@/app/portal-actions";
 import { CourseForm, TeacherAssignmentForm } from "@/app/ui/course-form";
+import { CourseWeeklyPlan } from "@/app/ui/course-weekly-plan";
 import { Notice, Portal, SubmissionDetails, type PageQuery } from "@/app/ui/portal";
 import {
   formatDate, fullName, requirePortalSession,
@@ -78,6 +79,8 @@ export default async function CoursePage({ params, searchParams }: {
         </section>
       )}
 
+      <CourseWeeklyPlan db={db} courseId={id} canView={admin || teacher || enrolled} canEdit={teacher} />
+
       {(admin || teacher) && (
         <div className="portal-grid">
           <section className="portal-card">
@@ -145,7 +148,7 @@ export default async function CoursePage({ params, searchParams }: {
             {assignments.data?.map((assignment) => {
               const entries = submissions?.data?.filter((submission) => submission.odev_id === assignment.id) ?? [];
               return (
-                <li className="portal-card" key={assignment.id}>
+                <li className="portal-card" id={`odev-${assignment.id}`} key={assignment.id}>
                   <h3>{assignment.baslik}</h3>
                   <p className="portal-meta">Son teslim · {formatDate(assignment.son_teslim)}</p>
                   {assignment.aciklama && <p className="portal-copy">{assignment.aciklama}</p>}

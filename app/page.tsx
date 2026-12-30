@@ -10,12 +10,12 @@ const roles = [
   {
     name: "Öğrenci",
     eyebrow: "DERS VE ÖDEV TAKİBİ",
-    items: ["Ders kataloğundan ders seç ve kaydol.", "Ödevlerini dosya ekiyle teslim et.", "Teslim geçmişini ve puanlarını gör."],
+    items: ["Ders kataloğundan ders seç ve kaydol.", "Haftalık konuları ve slaytları takip et.", "Ödevlerini teslim et ve puanlarını gör."],
   },
   {
     name: "Öğretmen",
     eyebrow: "DERS VE DEĞERLENDİRME",
-    items: ["Kendi derslerini oluştur ve düzenle.", "Ödev yayımla, kayıtlı öğrencileri gör.", "Teslimleri incele ve puan ver."],
+    items: ["Kendi derslerini oluştur ve düzenle.", "Haftalık konu ve slayt ekle.", "Ödev yayımla, teslimleri puanla."],
   },
   {
     name: "Yönetici",

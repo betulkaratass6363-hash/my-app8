@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { DashboardBars, DashboardMetrics } from "@/app/ui/dashboard";
 import { Notice, Portal, SubmissionDetails, type PageQuery } from "@/app/ui/portal";
-import { requirePortalSession, rolePanels, type Submission } from "@/lib/portal";
+import { summarizeScores } from "@/lib/dashboard";
+import { formatDate, requirePortalSession, rolePanels, type Assignment, type Submission } from "@/lib/portal";
+import { readAllRows } from "@/lib/read-all-rows";
 
 export const instant = false;
 
@@ -16,18 +19,57 @@ export default async function Panel({ searchParams }: { searchParams: PageQuery 
     redirect(href);
   }
 
-  const [courses, submissions] = await Promise.all([
-    db.from("kayitlar").select("dersler(id, ad)").eq("ogrenci_id", user.id)
-      .returns<{ dersler: { id: number; ad: string } | null }[]>(),
-    db.from("teslimler").select("*, odevler(baslik, ders_id)").eq("ogrenci_id", user.id)
-      .order("teslim_tarihi", { ascending: false })
-      .returns<(Submission & { odevler: { baslik: string; ders_id: number } | null })[]>(),
+  const [courses, submissions, assignments] = await Promise.all([
+    readAllRows((from, to) => db.from("kayitlar").select("dersler(id, ad)", { count: "exact" })
+      .eq("ogrenci_id", user.id).order("ders_id").range(from, to)
+      .returns<{ dersler: { id: number; ad: string } | null }[]>()),
+    readAllRows((from, to) => db.from("teslimler").select("*, odevler(baslik, ders_id)", { count: "exact" })
+      .eq("ogrenci_id", user.id).order("teslim_tarihi", { ascending: false }).order("id").range(from, to)
+      .returns<(Submission & { odevler: { baslik: string; ders_id: number } | null })[]>()),
+    readAllRows((from, to) => db.from("odevler").select("id, ders_id, baslik, son_teslim", { count: "exact" })
+      .order("son_teslim").order("id").range(from, to)
+      .returns<(Pick<Assignment, "id" | "baslik" | "son_teslim"> & { ders_id: number })[]>()),
   ]);
+  const scores = submissions.data && summarizeScores(submissions.data);
+  const enrolledCourses = new Map(courses.data?.flatMap(({ dersler }) => dersler ? [[dersler.id, dersler.ad]] : []));
+  const delivered = new Set(submissions.data?.map((submission) => submission.odev_id));
+  const pending = courses.data && submissions.data && assignments.data
+    ? assignments.data.filter((assignment) => enrolledCourses.has(assignment.ders_id) && !delivered.has(assignment.id))
+    : null;
 
   return (
     <Portal profile={profile} title={`Merhaba, ${profile.ad}`} intro="Derslerini ve hesabına açık işlemleri buradan yönet.">
       <Notice message={mesaj} error={hata === "1"} />
-      {(courses.error || submissions.error) && <Notice error message="Bazı bilgiler yüklenemedi." />}
+      {(courses.error || submissions.error || assignments.error) && <Notice error message="Bazı bilgiler yüklenemedi." />}
+      <DashboardMetrics metrics={[
+        { label: "Kayıtlı ders", value: courses.data?.length ?? null },
+        { label: "Teslim bekleyen ödev", value: pending?.length ?? null },
+        { label: "Puanlanan teslim", value: scores?.graded ?? null },
+        { label: "Puan ortalaması", value: scores?.average ?? null, detail: "/ 100" },
+      ]} />
+
+      <div className="portal-dashboard-grid">
+        <section className="portal-card">
+          <h2>Teslim bekleyen ödevler</h2>
+          {pending?.length === 0 && <p className="dashboard-empty">Kayıtlı derslerinde bekleyen teslim yok.</p>}
+          {pending === null && <p className="portal-meta">Ödev listesi şu anda yüklenemedi.</p>}
+          <ul className="portal-list">
+            {pending?.slice(0, 5).map((assignment) => (
+              <li key={assignment.id}>
+                <h3><Link className="portal-link" href={`/dersler/${assignment.ders_id}#odev-${assignment.id}`}>{assignment.baslik}</Link></h3>
+                <p className="portal-meta">{enrolledCourses.get(assignment.ders_id)} · {formatDate(assignment.son_teslim)}</p>
+              </li>
+            ))}
+          </ul>
+          {pending && pending.length > 5 && <p className="portal-meta">Diğer ödevleri dersinden açabilirsin.</p>}
+        </section>
+        {submissions.data && <DashboardBars id="puan-grafigi" title="Puan geçmişi" description="Teslim tarihi sırasıyla 0–100 puan." max={100}
+          empty="Puan verilmiş teslimin henüz yok."
+          rows={submissions.data.flatMap((submission) => submission.puan === null ? [] : [{
+            key: String(submission.id), label: submission.odevler?.baslik ?? "Ödev teslimi",
+            detail: formatDate(submission.teslim_tarihi), value: submission.puan,
+          }])} />}
+      </div>
 
       <section className="portal-card">
         <h2>Derslerim</h2>

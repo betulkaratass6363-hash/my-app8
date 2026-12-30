@@ -3,8 +3,11 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { updateRole } from "@/app/portal-actions";
 import { CourseForm } from "@/app/ui/course-form";
+import { DashboardBars, DashboardMetrics } from "@/app/ui/dashboard";
 import { Notice, Portal, type PageQuery } from "@/app/ui/portal";
+import { courseEnrollments } from "@/lib/dashboard";
 import { fullName, requirePortalSession, roleLabels, rolePanels, type Course, type Profile } from "@/lib/portal";
+import { readAllRows } from "@/lib/read-all-rows";
 
 export const instant = false;
 
@@ -13,13 +16,19 @@ export default async function ManagementPage({ searchParams }: { searchParams: P
   const { db, profile } = await requirePortalSession();
   if (profile.rol !== "yonetici") redirect(rolePanels[profile.rol].href);
 
-  const [{ mesaj, hata }, people, courses] = await Promise.all([
+  const [{ mesaj, hata }, people, courses, enrollments] = await Promise.all([
     searchParams,
-    db.from("kullanicilar").select("id, ad, soyad, rol").order("ad").returns<Profile[]>(),
-    db.from("dersler").select("id, ad, ogretmen_id").order("ad").returns<Pick<Course, "id" | "ad" | "ogretmen_id">[]>(),
+    readAllRows((from, to) => db.from("kullanicilar").select("id, ad, soyad, rol", { count: "exact" })
+      .order("ad").order("id").range(from, to).returns<Profile[]>()),
+    readAllRows((from, to) => db.from("dersler").select("id, ad, ogretmen_id", { count: "exact" })
+      .order("ad").order("id").range(from, to).returns<Pick<Course, "id" | "ad" | "ogretmen_id">[]>()),
+    readAllRows((from, to) => db.from("kayitlar").select("ders_id", { count: "exact" })
+      .order("ders_id").order("ogrenci_id").range(from, to).returns<{ ders_id: number }[]>()),
   ]);
   const teachers = people.data?.filter((person) => person.rol === "ogretmen");
   const teacherNames = new Map(teachers?.map((teacher) => [teacher.id, fullName(teacher)]));
+  const roleCounts = new Map<string, number>();
+  for (const person of people.data ?? []) roleCounts.set(person.rol, (roleCounts.get(person.rol) ?? 0) + 1);
 
   return (
     <Portal profile={profile} title="Yönetim paneli" intro="Kullanıcı rollerini, dersleri ve öğrenci kayıtlarını yönet.">
@@ -30,7 +39,25 @@ export default async function ManagementPage({ searchParams }: { searchParams: P
       </nav>
 
       <Notice message={mesaj} error={hata === "1"} />
-      {(people.error || courses.error) && <Notice error message="Bazı yönetim bilgileri yüklenemedi." />}
+      {(people.error || courses.error || enrollments.error) && <Notice error message="Bazı yönetim bilgileri yüklenemedi." />}
+      <DashboardMetrics metrics={[
+        { label: "Kullanıcı", value: people.data?.length ?? null },
+        { label: "Öğretmen", value: teachers?.length ?? null },
+        { label: "Ders", value: courses.data?.length ?? null },
+        { label: "Ders kaydı", value: enrollments.data?.length ?? null },
+      ]} />
+      <div className="portal-dashboard-grid">
+        {people.data && (
+          <DashboardBars id="rol-grafigi" title="Kullanıcı rolleri" description="Portaldaki hesapların güncel rol dağılımı."
+            rows={Object.entries(roleLabels).map(([key, label]) => ({
+              key, label, value: roleCounts.get(key) ?? 0,
+            }))} empty="Listelenecek kullanıcı yok." />
+        )}
+        {courses.data && enrollments.data && (
+          <DashboardBars id="genel-kayit-grafigi" title="Derslere göre kayıtlar" description="Kayıt sayısına göre sıralanan dersler."
+            rows={courseEnrollments(courses.data, enrollments.data)} empty="Ders eklediğinde kayıtlar burada görünür." />
+        )}
+      </div>
 
       <section id="kullanicilar" className="portal-card" aria-labelledby="users-heading">
         <h2 id="users-heading">Kullanıcılar ve roller</h2>

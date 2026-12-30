@@ -7,7 +7,7 @@ import { Notice, type PageQuery } from "./portal";
 
 export async function AuthPage({ register, searchParams }: { register?: boolean; searchParams: PageQuery }) {
   await connection();
-  const [{ mesaj }, session] = await Promise.all([searchParams, getPortalSession()]);
+  const [{ mesaj, hata }, session] = await Promise.all([searchParams, getPortalSession()]);
   if (session.status === "ready") redirect("/panel");
 
   return (
@@ -15,7 +15,7 @@ export async function AuthPage({ register, searchParams }: { register?: boolean;
       <div className="auth-card">
         <Link className="portal-link" href="/">← Ana sayfa</Link>
         <h1>{register ? "Öğrenci hesabı aç" : "Oturum aç"}</h1>
-        <Notice message={mesaj} />
+        <Notice message={mesaj} error={hata === "1"} />
         {session.status === "setup" ? (
           <Notice error message="Supabase bağlantısı henüz yapılandırılmadı." />
         ) : session.status === "profile" ? (
@@ -33,6 +33,7 @@ export async function AuthPage({ register, searchParams }: { register?: boolean;
             )}
             <label>E-posta adresi<input name="email" type="email" autoComplete="email" required /></label>
             <label>Şifre<input name="sifre" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={register ? 8 : undefined} required /></label>
+            {register && <p className="portal-meta">Şifren en az 8 karakter olmalı.</p>}
             <button>{register ? "Hesabı oluştur" : "Oturum aç"}</button>
           </form>
         )}

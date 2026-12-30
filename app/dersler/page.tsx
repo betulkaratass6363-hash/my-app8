@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { CourseForm } from "@/app/ui/course-form";
 import { Notice, Portal, type PageQuery } from "@/app/ui/portal";
 import { fullName, getPortalSession, type Course, type Profile } from "@/lib/portal";
+import { readAllRows } from "@/lib/read-all-rows";
 
 export const instant = false;
 
@@ -26,9 +27,11 @@ export default async function Dersler({ searchParams }: { searchParams: PageQuer
 
   const { db, profile } = session;
   const [courses, teachers] = await Promise.all([
-    db.from("dersler").select("id, ad, aciklama, ogretmen_id").order("ad").returns<Course[]>(),
-    db.from("kullanicilar").select("id, ad, soyad").eq("rol", "ogretmen").order("ad")
-      .returns<Pick<Profile, "id" | "ad" | "soyad">[]>(),
+    readAllRows((from, to) => db.from("dersler").select("id, ad, aciklama, ogretmen_id", { count: "exact" })
+      .order("ad").order("id").range(from, to).returns<Course[]>()),
+    readAllRows((from, to) => db.from("kullanicilar").select("id, ad, soyad", { count: "exact" })
+      .eq("rol", "ogretmen").order("ad").order("id").range(from, to)
+      .returns<Pick<Profile, "id" | "ad" | "soyad">[]>()),
   ]);
   const teacherNames = new Map(teachers.data?.map((teacher) => [teacher.id, fullName(teacher)]));
 

@@ -8,6 +8,8 @@ WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js, Supabase Auth, P
 
 Önceden kurulmuş bir Supabase projesinde [supabase/yetki-guncellemesi.sql](supabase/yetki-guncellemesi.sql) dosyasını **SQL Editor** üzerinden çalıştır. Bu güncelleme mevcut kayıtları korur. Yeni kurulum SQL’i bu kuralları zaten içerir.
 
+Haftalık konular ve slaytlar için mevcut projede [supabase/haftalik-icerik.sql](supabase/haftalik-icerik.sql) dosyasının tamamını **SQL Editor** üzerinden çalıştır. Bu güncelleme dersleri, hesapları ve ödevleri korur. Boş proje için hazırlanan kurulum SQL’i bu tabloları da oluşturur.
+
 ## Supabase kurulumu
 
 1. Supabase'de doğru projeyi aç. **SQL Editor → New query** ekranına [supabase/sifirla-ve-kur.sql](supabase/sifirla-ve-kur.sql) dosyasının tamamını yapıştır ve **Run** düğmesine bas. Betik boş bir projeyi kurar. Var olan projede `kullanicilar`, `dersler`, `kayitlar`, `odevler` ve `teslimler` tablolarını verileriyle birlikte silip yeniden oluşturur. Auth hesapları ve Storage dosyaları korunur. Mevcut hesaplar öğrenci rolüyle yeniden profillenir. Saklanacak tablo verilerini önce yedekle.
@@ -42,26 +44,49 @@ WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js, Supabase Auth, P
 
 ```bash
 npm ci
+npm test
 npm run dev
 ```
 
-Ana sayfa için `http://localhost:3000` adresini aç. Üretim kontrolü için `npm run lint` ve `npm run build` çalıştır.
+Ana sayfa için `http://localhost:3000` adresini aç. Yerel testler için Node.js 22.6 veya üstü kullan. `npm test` yalıtılmış PostgreSQL üzerinde kayıt, ödev, puan, rol, özel dosya ve haftalık plan kurallarını sınar. Üretim kontrolü için `npm run lint` ve `npm run build` çalıştır.
 
 Vercel'de `my-app8` projesinin **Settings → Environment Variables** bölümünde bu iki değeri **Production** için ayarla. Değerler değiştiyse **Deployments** ekranından son Production dağıtımını yeniden çalıştır. GitHub repository variables ayarı tek başına Vercel derlemesine aktarılmaz. Vercel zaten aynı Supabase projesine bağlıysa tabloları yeniden oluşturduktan sonra bağlantı ayarlarını tekrar girmen gerekmez.
 
 ## Kullanım
 
-- **Öğrenci** hesabıyla ders kataloğundan derse kaydol, ödevi metin veya bağlantı olarak gönder ve gerekiyorsa 4 MB'a kadar bir dosya ekle. Teslim geçmişi ve puanlar **Panel** ekranında görünür.
-- **Öğretmen** hesabıyla **Öğretmen paneli** bölümünde kendi derslerini gör veya yeni ders aç. Ders sayfasında öğrenci kayıtlarını incele, ödev oluştur ve teslimlere 0–100 arasında tam sayı puan ver.
+- **Öğrenci** hesabıyla ders kataloğundan derse kaydol, **Haftalık ders planı** bölümünden konuları ve slaytları aç. Ödevi metin veya bağlantı olarak gönder ve gerekiyorsa 4 MB'a kadar bir dosya ekle. Teslim geçmişi ve puan grafiği **Panel** ekranında görünür.
+- **Öğretmen** hesabıyla **Öğretmen paneli** bölümünde kendi derslerini gör veya yeni ders aç. Ders sayfasında haftalık konu ekle, PDF/PPT/PPTX slayt yükle, öğrenci kayıtlarını incele, ödev oluştur ve teslimlere 0–100 arasında tam sayı puan ver. Bir slayt dosyası en fazla 20 MB olabilir.
 - **Yönetici** hesabıyla **Yönetim paneli** bölümünden kullanıcı rollerini değiştir, ders aç ve öğretmen ata. Ders sayfasından öğrenci kayıtları ekleyip kaldırabilir, ödevleri ve teslimleri inceleyebilirsin. Bir öğretmenin rolünü değiştirmeden önce derslerini başka bir öğretmene ata.
 
 Teslim dosyaları özel `ders-teslimleri` alanında tutulur. Veritabanında dosyanın yolu saklanır. Bir ders kaydı kaldırıldığında öğrencinin önceki teslimleri ve puanları korunur.
+
+Slaytlar özel `ders-slaytlari` alanında saklanır. Yükleme ve indirme doğrudan Supabase Storage üzerinden kullanıcının oturumuyla yapılır. Her haftayı yalnızca güncel öğretmen düzenler. Yönetici, öğretmen ve kayıtlı öğrenciler slaytları okuyabilir.
+
+## Veri modeli
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| KULLANICILAR : profil
+    KULLANICILAR ||--o{ DERSLER : ogretmen
+    KULLANICILAR ||--o{ KAYITLAR : ogrenci
+    DERSLER ||--o{ KAYITLAR : kayit
+    DERSLER ||--o{ ODEVLER : odev
+    ODEVLER ||--o{ TESLIMLER : teslim
+    KULLANICILAR ||--o{ TESLIMLER : ogrenci
+    DERSLER ||--o{ DERS_HAFTALARI : konu
+    DERS_HAFTALARI ||--o{ DERS_SLAYTLARI : materyal
+    KULLANICILAR ||--o{ DERS_SLAYTLARI : yukleyen
+```
+
+`kayitlar` birleşik anahtarı çift kaydı, `teslimler` benzersiz kısıtı ikinci teslimi engeller. Dersin öğretmeni bileşik yabancı anahtarla öğretmen rolüne bağlıdır. Teslim puanı 0–100 aralığındadır ve yeni teslimde boştur. Satır düzeyi güvenlik (RLS), kullanıcı rolü ve ders ilişkisine göre hem API hem dosya erişimini sınırlar.
 
 ## Canlı teslim kontrolü
 
 Yönetici, öğretmen ve öğrenci hesaplarıyla aynı ders üzerinden şu adımları kontrol et.
 
-1. Yönetici bir ders açıp öğretmen ata. Öğretmen ders bilgisini düzenlesin ve bir ödev yayımlasın.
+1. Yönetici bir ders açıp öğretmen atasın. Öğretmen ders bilgisini düzenlesin, iki haftalık konu ve bir slayt eklesin, ardından bir ödev yayımlasın.
 2. Öğrenci derse kaydolsun, bir PDF ekleyerek ödevi teslim etsin. İkinci ders kaydının ve ikinci teslimin reddedildiğini kontrol et. Test için son tarihi geçmiş bir ödevde geç teslim yap.
-3. Öğretmen dosyayı açıp puan versin. Yönetici öğrenci kaydını kaldırdığında **Derslerim** bölümünün güncellendiğini, öğrencinin önceki teslimini ve puanını görmeye devam ettiğini kontrol et.
+3. Öğretmen dosyayı açıp puan versin. Öğrenci slaydı indirebilmeli ve puanı grafikte görmeli. Yönetici kaydı kaldırdığında öğrencinin slayt erişimi kapanmalı, önceki teslimi ve puanı görünmeye devam etmeli.
 4. Yönetici dersin öğretmenini değiştirdiğinde eski öğretmen oturumunda öğrenci kayıtları ve teslimlere ulaşılamadığını kontrol et.
+
+Kayıt formu profil oluşturma hatası gösterirse Supabase **Auth Logs** bölümünde deneme saatindeki hata kodunu incele. Yeni kayıt izni ve e-posta sağlayıcısı **Authentication → Sign In / Providers** bölümünden yönetilir.
